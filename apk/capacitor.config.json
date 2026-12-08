@@ -1,0 +1,15 @@
+{
+  "appId": "com.welington.flow",
+  "appName": "Flow",
+  "webDir": "www",
+  "backgroundColor": "#faf3df",
+  "android": { "backgroundColor": "#faf3df" },
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "GoogleAuth": {
+      "scopes": ["profile", "email", "https://www.googleapis.com/auth/calendar.readonly"],
+      "serverClientId": "YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com",
+      "forceCodeForRefreshToken": true
+    }
+  }
+}
