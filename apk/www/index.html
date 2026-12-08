@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e7d4f">
+<title>Flow — Painel diário em RPG</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div><h1>🌿 Flow</h1><small id="todayLabel"></small></div>
+  <div class="row"><span class="pill" id="xpPill">0 XP</span><span class="pill" id="levelPill">Nv 1</span></div>
+</header>
+<main>
+  <div id="offlineBar" class="installBar" hidden>📵 Offline — usando os dados salvos no aparelho. Mapa, missões, tarefas, XP, campanhas e Ouro continuam funcionando.</div>
+  <div id="installBar" class="installBar" hidden>📲 Instale o Flow no celular para usar offline. <button id="installBtn">Instalar app</button></div>
+  <div id="updateBar" class="installBar" hidden>✨ Nova versão disponível. <button onclick="location.reload()">Atualizar agora</button></div>
+
+  <section id="tab-mapa" class="tab active">
+    <div class="card">
+      <div class="row"><b>❤️ HP <span id="hpText"></span></b><div class="bar hp" style="flex:1"><i id="hpBar"></i></div></div>
+      <div class="row" style="margin-top:6px"><b>🔮 Mana <span id="manaText"></span></b><div class="bar mana" style="flex:1"><i id="manaBar"></i></div></div>
+      <p class="muted">Trickster, O Sábio — toque num lugar do mapa para ele andar até lá. Clicar num evento abre o card no próprio mapa.</p>
+    </div>
+    <div id="mapWrap">
+      <div id="mapInner"></div>
+      <div class="mapControls"><button id="zoomIn">＋</button><button id="zoomPct">100%</button><button id="zoomOut">－</button><button id="resetView">Centralizar</button></div>
+      <div id="mapHint">Arraste para mover • pinça / botões para zoom • toque num ponto</div>
+    </div>
+    <div id="dailyBox"></div>
+    <div class="card"><h3>＋ Novo evento</h3>
+      <label>Título</label><input id="evTitle" placeholder="Ex.: Inglês, Trabalho, Prep. Jantar">
+      <div class="row"><div style="flex:1"><label>Início</label><input id="evStart" type="time" value="09:00"></div><div style="flex:1"><label>Fim</label><input id="evEnd" type="time" value="10:00"></div></div>
+      <label>Área</label><select id="evArea"></select>
+      <button id="addEventBtn">Adicionar evento de hoje</button>
+      <p class="muted">Começa vazio: sem agenda de exemplo e sem dados de ninguém. Refeições e sono são recuperação de energia, não batalha. Preparar refeição enfrenta a Escassez; comer enfrenta a Fome.</p>
+    </div>
+  </section>
+
+  <section id="tab-campanha" class="tab">
+    <div class="card"><h3>🎯 Destino</h3><p id="destinoText"></p><label>Editar destino</label><input id="destinoInput"><button id="saveDestino">Salvar destino</button></div>
+    <div id="campaignBox"></div>
+    <div class="card"><h3>＋ Nova campanha</h3><label>Título</label><input id="campTitle" placeholder="Ex.: Inglês em 3 meses"><label>Objetivo final</label><input id="campGoal" placeholder="Ex.: falar sem travar"><button id="addCampBtn">Criar campanha</button></div>
+  </section>
+
+  <section id="tab-atributos" class="tab"><div id="areasBox"></div>
+    <div class="card"><h3>＋ Nova área</h3><input id="newArea" placeholder="Ex.: Financeiro"><button id="addAreaBtn">Adicionar área</button></div>
+  </section>
+
+  <section id="tab-ouro" class="tab">
+    <div class="card"><h3>💰 Ouro: <span id="goldText">R$ 0</span></h3><p class="muted">Saldo real = Ouro do RPG. Entrada +10 XP, saída dentro do orçamento +10 XP.</p></div>
+    <div class="card"><h3>＋ Lançamento</h3>
+      <label>Descrição</label><input id="finDesc" placeholder="Ex.: Mercado">
+      <label>Valor (R$)</label><input id="finVal" type="number" step="0.01" placeholder="37">
+      <label>Tipo</label><select id="finType"><option value="out">Saída</option><option value="in">Entrada</option></select>
+      <label>Categoria</label><input id="finCat" placeholder="Mercado">
+      <button id="addFinBtn">Lançar</button></div>
+    <div id="finList"></div>
+  </section>
+
+  <section id="tab-muse" class="tab">
+    <div class="card"><h3>💬 Muse</h3>
+      <p><span class="pill" id="aiModePill">Muse local (offline)</span></p>
+      <p class="muted">Converse como com a Muse. Ela conhece seu destino, suas áreas e suas missões. Peça para lançar um gasto ou criar um evento.</p>
+      <div class="chat" id="chatBox"></div>
+      <div class="row"><input id="chatInput" placeholder="Escreva aqui..." style="flex:1"><button id="micBtn" title="Falar">🎙️</button><button id="sendChat">Enviar</button></div>
+      <div class="row"><button class="ghost" id="speakBtn">🔊 Ouvir última resposta</button><button class="ghost" id="clearChatBtn">Limpar conversa</button></div>
+      <p class="muted">Dica: tente “lançar gasto 37 mercado” ou “criar evento Inglês 14:00 15:00”. O microfone usa o reconhecimento de voz do aparelho (precisa de internet); ouvir a resposta funciona offline com as vozes do sistema.</p>
+    </div>
+    <div class="card"><h3>⚡ Como está sua energia agora?</h3>
+      <div class="row" id="energyRow">
+        <button class="ghost" data-energy="1">1 😴</button><button class="ghost" data-energy="2">2 😐</button><button class="ghost" data-energy="3">3 🙂</button><button class="ghost" data-energy="4">4 😀</button><button class="ghost" data-energy="5">5 🔥</button>
+      </div>
+      <p class="muted" id="energyLast"></p>
+    </div>
+    <div class="card"><h3>🧠 Memória dela</h3>
+      <p class="muted">O que a Muse lembra de você — salvo só neste aparelho. Toque ✕ para ela esquecer um item.</p>
+      <div id="memoryBox"></div>
+      <div class="row"><input id="newMemory" placeholder="Lembrar disso... (ex.: prefiro treinar de manhã)" style="flex:1"><button id="addMemoryBtn">Lembrar</button></div>
+    </div>
+    <div class="card"><h3>⚙️ IA online (opcional)</h3>
+      <p class="muted">Padrão: <b>Google Gemini</b> — grátis no Google AI Studio. Crie sua chave em <b>aistudio.google.com/app/apikey</b> e cole abaixo. Com chave e internet, a Muse responde com IA de verdade usando seu destino, missões, energia e finanças como contexto. Sem chave ou offline, ela responde com a assistente local — e avisa. A chave fica só neste aparelho, nunca vai para o repositório.</p>
+      <label>Provedor</label><select id="aiProvider"><option value="gemini" selected>Google Gemini (padrão)</option><option value="openai">OpenAI (ou compatível)</option><option value="anthropic">Anthropic (Claude)</option></select>
+      <label>Modelo</label><input id="aiModel" placeholder="gemini-3.8-flash">
+      <label>Endpoint (só OpenAI compatível — deixe vazio para api.openai.com)</label><input id="aiEndpoint" placeholder="https://api.openai.com/v1">
+      <label>Chave da API (só neste aparelho)</label><input id="aiKey" type="password" placeholder="sk-... / chave do provedor" autocomplete="off">
+      <div class="row"><button id="saveAiBtn">Salvar chave</button><button class="ghost danger" id="clearAiBtn">Apagar chave</button></div>
+      <p class="muted" id="aiStatus"></p>
+    </div>
+  </section>
+  <section id="tab-conta" class="tab">
+    <div class="card"><h3>📅 Conta Google — Agenda</h3>
+      <p id="googleStatus">Não conectado. Sem login, o Flow funciona só com os eventos que você criar aqui — tudo salvo no aparelho, offline.</p>
+      <p class="muted" id="googleLastSync"></p>
+      <div class="row"><button id="googleSignInBtn">Entrar com Google</button><button class="ghost" id="googleSignOutBtn">Sair</button></div>
+      <div class="row" style="margin-top:6px"><button id="googleSyncBtn">Sincronizar agenda agora</button></div>
+      <p class="muted">Lê só a sua agenda (somente leitura) dos próximos 30 dias e coloca os eventos no mapa. Os eventos ficam salvos no aparelho e aparecem offline; ao voltar a internet, a sincronização traz os novos e os alterados. Para ativar, é preciso criar o Client ID no Google Cloud — veja GOOGLE_SETUP.md. Sem ele, o botão mostra a explicação e o app continua normal.</p>
+    </div>
+  </section>
+</main>
+<nav>
+  <button data-tab="mapa" class="active">🗺️ Mapa</button>
+  <button data-tab="campanha">🎯 Campanha</button>
+  <button data-tab="atributos">⭐ Atributos</button>
+  <button data-tab="ouro">💰 Ouro</button>
+  <button data-tab="muse">💬 Muse</button>
+  <button data-tab="conta">📅 Conta</button>
+</nav>
+<div id="modal"><div id="modalCard"></div></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "background_color": "#faf3df",
+  "description": "Painel diário em RPG: mapa isométrico, missões, XP, campanhas e agenda.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Flow",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "Flow",
+  "start_url": "./index.html",
+  "theme_color": "#2e7d4f"
+}
