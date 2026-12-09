@@ -56,7 +56,9 @@ jobs:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then echo "Missing secret ANDROID_KEYSTORE_BASE64 — add the release keystore to the repo secrets."; exit 1; fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/release.keystore
+          echo "Keystore secret length: $(printf '%s' "$ANDROID_KEYSTORE_BASE64" | wc -c) characters; non-base64 characters: $(printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d 'A-Za-z0-9+/=' | wc -c)"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -di > android/release.keystore
+          echo "Decoded keystore: $(wc -c < android/release.keystore) bytes"
       - name: Build release APK
         working-directory: apk/android
         env:
