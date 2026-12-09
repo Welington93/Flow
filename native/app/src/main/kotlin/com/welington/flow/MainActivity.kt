@@ -35,6 +35,7 @@ import com.welington.flow.ui.FlowTheme
 import com.welington.flow.ui.GoldScreen
 import com.welington.flow.ui.MissionsScreen
 import com.welington.flow.ui.MuseScreen
+import com.welington.flow.ui.SettingsScreen
 import kotlinx.coroutines.launch
 
 /**
@@ -61,7 +62,8 @@ class MainActivity : ComponentActivity() {
         val assistant = AssistantFactory.create(container.settings, container.repo)
 
         setContent {
-            FlowTheme {
+            val darkMode by container.settings.darkMode.collectAsState(initialValue = false)
+            FlowTheme(darkTheme = darkMode) {
                 val navController = rememberNavController()
                 val scope = rememberCoroutineScope()
                 val googleSignedIn by googleAuth.isSignedIn.collectAsState()
@@ -108,7 +110,14 @@ class MainActivity : ComponentActivity() {
                                     scope.launch {
                                         googleSignInLauncher.launch(googleAuth.buildSignInIntent())
                                     }
-                                }
+                                },
+                                onOpenSettings = { navController.navigate("ajustes") }
+                            )
+                        }
+                        composable("ajustes") {
+                            SettingsScreen(
+                                repo = container.repo,
+                                onBack = { navController.popBackStack() }
                             )
                         }
                         composable("calendario") {

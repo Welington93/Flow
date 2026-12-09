@@ -21,6 +21,7 @@ import com.welington.flow.data.FlowRepository
 import com.welington.flow.ui.theme.Gold
 import com.welington.flow.ui.theme.HpRed
 import com.welington.flow.ui.theme.Leaf
+import com.welington.flow.ui.theme.Marcellus
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 
@@ -43,7 +44,7 @@ fun GoldScreen(repo: FlowRepository, modifier: Modifier = Modifier) {
                 Text(
                     text = "Ouro",
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    fontFamily = Marcellus
                 )
                 Text(
                     text = "${profile?.gold ?: 0}",
@@ -52,7 +53,7 @@ fun GoldScreen(repo: FlowRepository, modifier: Modifier = Modifier) {
                     color = Gold
                 )
                 Text(
-                    text = "O ouro vem das missões: play no horário, concluir eventos, completar o dia e cumprir as missões diárias.",
+                    text = "moedas",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -65,7 +66,7 @@ fun GoldScreen(repo: FlowRepository, modifier: Modifier = Modifier) {
         if (ledger.isEmpty()) {
             item {
                 Text(
-                    text = "Nenhum ouro ganho ainda. Complete uma missão!",
+                    text = "Nenhum ouro ganho ainda.",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

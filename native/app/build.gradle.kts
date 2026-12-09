@@ -20,8 +20,8 @@ android {
         applicationId = "com.welington.flow"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.1.0-native"
+        versionCode = 5
+        versionName = "0.2.0-native"
     }
 
     // Release signing: the stable release keystore from the repo secrets

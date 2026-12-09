@@ -1,5 +1,7 @@
 package com.welington.flow.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,20 +12,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,14 +43,27 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.welington.flow.data.DailyMission
 import com.welington.flow.data.DayEvent
+import com.welington.flow.data.EnemyDaily
+import com.welington.flow.data.EnemyProgress
 import com.welington.flow.data.EventTask
 import com.welington.flow.data.FlowRepository
+import com.welington.flow.data.Heroes
+import com.welington.flow.data.enemyHpFor
+import com.welington.flow.data.enemyNameFor
+import com.welington.flow.data.keywordAreaFor
+import com.welington.flow.data.sceneBucketFor
+import com.welington.flow.data.sceneDrawableFor
 import com.welington.flow.ui.theme.HpRed
 import com.welington.flow.ui.theme.Leaf
+import com.welington.flow.ui.theme.Marcellus
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.delay
@@ -62,11 +83,25 @@ fun MissionsScreen(repo: FlowRepository, modifier: Modifier = Modifier) {
     val events by repo.events.eventsForDateFlow(today).collectAsStateWithLifecycle(initialValue = emptyList())
     val areas by repo.areasFlow().collectAsStateWithLifecycle(initialValue = emptyList())
     val missions by repo.missions.missionsForDateFlow(today).collectAsStateWithLifecycle(initialValue = emptyList())
+    val enemyDaily by repo.enemyDailyFlow(today).collectAsStateWithLifecycle(initialValue = emptyList())
+    val enemyProgress by repo.enemyProgressFlow().collectAsStateWithLifecycle(initialValue = emptyList())
+    val heroId by repo.settings.heroId.collectAsStateWithLifecycle(initialValue = Heroes.TRICKSTER.id)
+    val hero = Heroes.byId(heroId)
 
-    // Gera as missões diárias do dia a partir das áreas (no-op se já existirem).
+    // Refresh da manhã: acerta o dia anterior, gera as missões, o dano e a energia.
+    LaunchedEffect(Unit) {
+        repo.refreshToday()
+    }
     LaunchedEffect(areas) {
         if (areas.isNotEmpty()) repo.missions.ensureDailyMissions(today, areas)
     }
+
+    val dailyByArea = remember(enemyDaily) { enemyDaily.associateBy { it.areaName } }
+    val progressByArea = remember(enemyProgress) { enemyProgress.associateBy { it.areaName } }
+    val now = System.currentTimeMillis()
+    val currentEventId = events.firstOrNull {
+        it.status == "vivo" && now in it.startMillis..it.endMillis
+    }?.id
 
     var showNewMission by remember { mutableStateOf(false) }
 
@@ -81,7 +116,7 @@ fun MissionsScreen(repo: FlowRepository, modifier: Modifier = Modifier) {
             Text(
                 text = formatDateLong(LocalDate.now(FLOW_ZONE)),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                fontFamily = Marcellus
             )
         }
 
@@ -114,26 +149,7 @@ fun MissionsScreen(repo: FlowRepository, modifier: Modifier = Modifier) {
                     )
                 } else {
                     for (mission in missions) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(
-                                checked = mission.done,
-                                onCheckedChange = {
-                                    scope.launch { repo.missions.toggleMission(mission) }
-                                }
-                            )
-                            Text(
-                                text = mission.title,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = if (mission.done) {
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                }
-                            )
-                        }
+                        DailyMissionRow(mission, dailyByArea[mission.areaName])
                     }
                 }
             }
@@ -141,7 +157,15 @@ fun MissionsScreen(repo: FlowRepository, modifier: Modifier = Modifier) {
 
         // Cards das missões (eventos) do dia
         items(events, key = { it.id }) { event ->
-            EventCard(repo = repo, event = event)
+            EventCard(
+                repo = repo,
+                event = event,
+                daily = keywordAreaFor(event.title, areas)?.let { dailyByArea[it.name] },
+                progress = keywordAreaFor(event.title, areas)?.let { progressByArea[it.name] },
+                areaName = keywordAreaFor(event.title, areas)?.name,
+                showHero = event.id == currentEventId,
+                heroDrawable = hero.drawableRes
+            )
         }
 
         item {
@@ -170,13 +194,78 @@ fun MissionsScreen(repo: FlowRepository, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun EventCard(repo: FlowRepository, event: DayEvent) {
+private fun DailyMissionRow(mission: DailyMission, daily: EnemyDaily?) {
+    val tier = daily?.tier ?: 1
+    val hp = enemyHpFor(tier)
+    val damage = daily?.damage ?: 0
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = mission.title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f).fadedDone(mission.done)
+            )
+            Text(
+                text = if (mission.done) "Vencido" else enemyNameFor(mission.areaName, tier),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = if (mission.done) Leaf else MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        LinearProgressIndicator(
+            progress = if (hp > 0) (damage.toFloat() / hp.toFloat()).coerceIn(0f, 1f) else 0f,
+            modifier = Modifier.fillMaxWidth().height(8.dp),
+            color = HpRed,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+        Text(
+            text = "$damage / $hp",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun EventCard(
+    repo: FlowRepository,
+    event: DayEvent,
+    daily: EnemyDaily?,
+    progress: EnemyProgress?,
+    areaName: String?,
+    showHero: Boolean,
+    heroDrawable: Int
+) {
     val scope = rememberCoroutineScope()
     val tasks by repo.events.tasksForEventFlow(event.id)
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val finished = event.status == "concluido" || event.status == "encerrado" || event.status == "cancelado"
+    val bucket = sceneBucketFor(event.title, areaName)
+    val tier = daily?.tier ?: progress?.tier ?: 1
+    val hp = enemyHpFor(tier)
+    val damage = daily?.damage ?: 0
 
-    FlowCard {
+    var confirmingReset by remember { mutableStateOf(false) }
+    var confirmingCancel by remember { mutableStateOf(false) }
+
+    FlowCard(modifier = Modifier.fadedDone(finished)) {
+        Image(
+            painter = painterResource(sceneDrawableFor(bucket)),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp)
+                .clip(RoundedCornerShape(14.dp))
+        )
+        Spacer(modifier = Modifier.height(12.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -185,13 +274,8 @@ private fun EventCard(repo: FlowRepository, event: DayEvent) {
             Text(
                 text = event.title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-                color = if (finished) {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                }
+                fontFamily = Marcellus,
+                modifier = Modifier.weight(1f)
             )
             StatusChip(text = statusLabel(event.status))
         }
@@ -199,6 +283,45 @@ private fun EventCard(repo: FlowRepository, event: DayEvent) {
             text = "${formatTime(event.startMillis)} – ${formatTime(event.endMillis)}",
             style = MaterialTheme.typography.bodyMedium
         )
+        if (areaName != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = enemyNameFor(areaName, tier),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "$damage / $hp",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = HpRed
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            LinearProgressIndicator(
+                progress = if (hp > 0) (damage.toFloat() / hp.toFloat()).coerceIn(0f, 1f) else 0f,
+                modifier = Modifier.fillMaxWidth().height(8.dp),
+                color = HpRed,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        }
+        if (showHero) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Image(
+                painter = painterResource(heroDrawable),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp)
+                    .clip(RoundedCornerShape(14.dp))
+            )
+        }
         Spacer(modifier = Modifier.height(8.dp))
 
         if (tasks.isEmpty()) {
@@ -214,8 +337,8 @@ private fun EventCard(repo: FlowRepository, event: DayEvent) {
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        var newTaskTitle by remember { mutableStateOf("") }
         if (!finished) {
+            var newTaskTitle by remember { mutableStateOf("") }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -240,18 +363,108 @@ private fun EventCard(repo: FlowRepository, event: DayEvent) {
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
+            // Controles da sessão — os mesmos do Flow: Iniciar, Pausar,
+            // Retomar, Concluir, De novo, Recomeçar e Cancelar.
+            // Um só verbo de fim: Concluir (sem "Encerrar" duplicado).
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { scope.launch { repo.events.playOnTime(event.id) } }) {
+                when (event.sessionStatus) {
+                    "running" -> {
+                        OutlinedButton(onClick = { scope.launch { repo.events.pausePlay(event.id) } }) {
+                            Icon(Icons.Filled.Pause, contentDescription = null)
+                            Text(text = "Pausar")
+                        }
+                        Button(onClick = { scope.launch { repo.events.finishEvent(event.id) } }) {
+                            Icon(Icons.Filled.Check, contentDescription = null)
+                            Text(text = "Concluir")
+                        }
+                    }
+                    "paused" -> {
+                        Button(onClick = { scope.launch { repo.events.resumePlay(event.id) } }) {
+                            Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                            Text(text = "Retomar")
+                        }
+                        OutlinedButton(onClick = { scope.launch { repo.events.finishEvent(event.id) } }) {
+                            Icon(Icons.Filled.Check, contentDescription = null)
+                            Text(text = "Concluir")
+                        }
+                    }
+                    else -> {
+                        Button(onClick = { scope.launch { repo.events.startPlay(event.id) } }) {
+                            Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                            Text(text = "Iniciar")
+                        }
+                        OutlinedButton(onClick = { scope.launch { repo.events.finishEvent(event.id) } }) {
+                            Icon(Icons.Filled.Check, contentDescription = null)
+                            Text(text = "Concluir")
+                        }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (confirmingReset) {
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch { repo.events.resetEvent(event.id) }
+                            confirmingReset = false
+                        }
+                    ) {
+                        Icon(Icons.Filled.Check, contentDescription = null)
+                        Text(text = "Sim, recomeçar")
+                    }
+                    OutlinedButton(onClick = { confirmingReset = false }) {
+                        Text(text = "Manter")
+                    }
+                } else if (event.sessionStatus != "idle") {
+                    OutlinedButton(onClick = { confirmingReset = true }) {
+                        Icon(Icons.Filled.Refresh, contentDescription = null)
+                        Text(text = "Recomeçar")
+                    }
+                }
+                if (confirmingCancel) {
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch { repo.events.cancelEvent(event.id) }
+                            confirmingCancel = false
+                        }
+                    ) {
+                        Icon(Icons.Filled.Check, contentDescription = null)
+                        Text(text = "Sim, cancelar")
+                    }
+                    OutlinedButton(onClick = { confirmingCancel = false }) {
+                        Text(text = "Manter")
+                    }
+                } else {
+                    OutlinedButton(onClick = { confirmingCancel = true }) {
+                        Icon(Icons.Filled.Close, contentDescription = null)
+                        Text(text = "Cancelar")
+                    }
+                }
+            }
+        } else if (event.status == "concluido") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { scope.launch { repo.events.startPlay(event.id) } }) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                    Text(text = "Play")
+                    Text(text = "De novo")
                 }
-                OutlinedButton(onClick = { scope.launch { repo.events.completeEvent(event.id) } }) {
-                    Icon(Icons.Filled.Check, contentDescription = null)
-                    Text(text = "Concluir")
-                }
-                OutlinedButton(onClick = { scope.launch { repo.events.closeEvent(event.id) } }) {
-                    Icon(Icons.Filled.Close, contentDescription = null)
-                    Text(text = "Encerrar")
+                if (confirmingReset) {
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch { repo.events.resetEvent(event.id) }
+                            confirmingReset = false
+                        }
+                    ) {
+                        Icon(Icons.Filled.Check, contentDescription = null)
+                        Text(text = "Sim, recomeçar")
+                    }
+                    OutlinedButton(onClick = { confirmingReset = false }) {
+                        Text(text = "Manter")
+                    }
+                } else {
+                    OutlinedButton(onClick = { confirmingReset = true }) {
+                        Icon(Icons.Filled.Refresh, contentDescription = null)
+                        Text(text = "Recomeçar")
+                    }
                 }
             }
         }
@@ -263,6 +476,8 @@ private fun TaskRow(repo: FlowRepository, task: EventTask, enabled: Boolean) {
     val scope = rememberCoroutineScope()
     var running by remember(task.id) { mutableStateOf(false) }
     var elapsed by remember(task.id) { mutableStateOf(task.elapsedMs) }
+    var showEditTimer by remember { mutableStateOf(false) }
+    var editMinutes by remember { mutableStateOf(task.timerMinutes.toString()) }
     // Referência sempre atual do tempo decorrido, para o salvamento ao sair.
     val elapsedNow = rememberUpdatedState(elapsed)
 
@@ -281,6 +496,34 @@ private fun TaskRow(repo: FlowRepository, task: EventTask, enabled: Boolean) {
                 scope.launch { repo.events.updateTaskElapsed(task.id, current) }
             }
         }
+    }
+
+    if (showEditTimer) {
+        AlertDialog(
+            onDismissRequest = { showEditTimer = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        editMinutes.toIntOrNull()?.let { minutes ->
+                            scope.launch { repo.events.updateTaskTimer(task.id, minutes) }
+                        }
+                        showEditTimer = false
+                    }
+                ) { Text("Salvar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditTimer = false }) { Text("Cancelar") }
+            },
+            title = { Text("Timer da tarefa") },
+            text = {
+                OutlinedTextField(
+                    value = editMinutes,
+                    onValueChange = { editMinutes = it.filter { c -> c.isDigit() } },
+                    label = { Text("Minutos") },
+                    singleLine = true
+                )
+            }
+        )
     }
 
     Row(
@@ -302,10 +545,18 @@ private fun TaskRow(repo: FlowRepository, task: EventTask, enabled: Boolean) {
                 MaterialTheme.colorScheme.onSurface
             }
         )
-        Text(
+        // Segurar o timer abre a edição (mesmo gesto do Flow).
+        TimerText(
             text = formatTimer(elapsed),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold
+            modifier = Modifier.combinedClickable(
+                onClick = {},
+                onLongClick = {
+                    if (enabled && !task.done) {
+                        editMinutes = task.timerMinutes.toString()
+                        showEditTimer = true
+                    }
+                }
+            )
         )
         IconButton(
             enabled = enabled && !task.done,
@@ -323,6 +574,12 @@ private fun TaskRow(repo: FlowRepository, task: EventTask, enabled: Boolean) {
                 contentDescription = if (running) "Pausar" else "Iniciar timer",
                 tint = if (running) HpRed else Leaf
             )
+        }
+        IconButton(
+            enabled = enabled,
+            onClick = { scope.launch { repo.events.deleteTask(task.id) } }
+        ) {
+            Icon(Icons.Filled.Delete, contentDescription = "Apagar tarefa", tint = HpRed)
         }
     }
 }

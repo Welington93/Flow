@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +26,13 @@ class SettingsStore(context: Context) {
         val GEMINI_MODEL = stringPreferencesKey("gemini_model")
         val AI_PROVIDER = stringPreferencesKey("ai_provider")
         val GOOGLE_CLIENT_ID = stringPreferencesKey("google_client_id")
+        /** APK-only hero choice (decision: extra heroes exist only in the APK). */
+        val HERO_ID = stringPreferencesKey("hero_id")
+        val DARK_MODE = booleanPreferencesKey("dark_mode")
+        /** Work schedule (decision 18): 12×36 default, anchor 2026-12-06. */
+        val WORK_ANCHOR_DATE = stringPreferencesKey("work_anchor_date")
+        val WORK_PERIOD_HOURS = intPreferencesKey("work_period_hours")
+        val WORK_HOURS = intPreferencesKey("work_hours")
 
         const val DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
         const val DEFAULT_AI_PROVIDER = "gemini"
@@ -36,6 +45,15 @@ class SettingsStore(context: Context) {
     val aiProvider: Flow<String> = store.data.map { it[AI_PROVIDER] ?: DEFAULT_AI_PROVIDER }
     val googleClientId: Flow<String> =
         store.data.map { it[GOOGLE_CLIENT_ID] ?: GOOGLE_CLIENT_ID_PLACEHOLDER }
+
+    val heroId: Flow<String> = store.data.map { it[HERO_ID] ?: Heroes.TRICKSTER.id }
+    val darkMode: Flow<Boolean> = store.data.map { it[DARK_MODE] ?: false }
+    val workAnchorDate: Flow<String> =
+        store.data.map { it[WORK_ANCHOR_DATE] ?: GameRules.DEFAULT_WORK_ANCHOR_DATE }
+    val workPeriodHours: Flow<Int> =
+        store.data.map { it[WORK_PERIOD_HOURS] ?: GameRules.DEFAULT_WORK_PERIOD_HOURS }
+    val workHours: Flow<Int> =
+        store.data.map { it[WORK_HOURS] ?: GameRules.DEFAULT_WORK_HOURS }
 
     suspend fun setGeminiApiKey(key: String) {
         store.edit { it[GEMINI_API_KEY] = key }
@@ -51,5 +69,21 @@ class SettingsStore(context: Context) {
 
     suspend fun setGoogleClientId(clientId: String) {
         store.edit { it[GOOGLE_CLIENT_ID] = clientId }
+    }
+
+    suspend fun setHeroId(heroId: String) {
+        store.edit { it[HERO_ID] = heroId }
+    }
+
+    suspend fun setDarkMode(dark: Boolean) {
+        store.edit { it[DARK_MODE] = dark }
+    }
+
+    suspend fun setWorkSchedule(anchorDate: String, periodHours: Int, workHours: Int) {
+        store.edit {
+            it[WORK_ANCHOR_DATE] = anchorDate
+            it[WORK_PERIOD_HOURS] = periodHours
+            it[WORK_HOURS] = workHours
+        }
     }
 }

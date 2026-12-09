@@ -90,15 +90,16 @@ fun MuseScreen(repo: FlowRepository, assistant: AssistantService, modifier: Modi
                 MessageBubble(message = message)
             }
 
-            // Check-in de energia
+            // Check-in de energia — fileira 1–5 + Responder, como no Flow.
             item {
                 FlowCard {
                     SectionTitle("Como está sua energia?")
+                    var selectedLevel by remember { mutableStateOf(checkins.firstOrNull()?.level) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (level in 1..5) {
-                            val selected = checkins.firstOrNull()?.level == level
+                            val selected = selectedLevel == level
                             OutlinedButton(
-                                onClick = { scope.launch { repo.chat.addCheckin(level) } },
+                                onClick = { selectedLevel = level },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Text(
@@ -107,6 +108,18 @@ fun MuseScreen(repo: FlowRepository, assistant: AssistantService, modifier: Modi
                                 )
                             }
                         }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            selectedLevel?.let { level ->
+                                scope.launch { repo.chat.addCheckin(level) }
+                            }
+                        },
+                        enabled = selectedLevel != null,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(text = "Responder")
                     }
                     Text(
                         text = "1 = exausto · 5 = cheio de energia",
