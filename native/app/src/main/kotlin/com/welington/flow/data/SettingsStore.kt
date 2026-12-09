@@ -14,8 +14,10 @@ import kotlinx.coroutines.flow.map
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "flow_settings")
 
 /**
- * Device-only settings (DataStore). API keys and OAuth client IDs are
- * typed by the user on the device and never committed to the repo.
+ * Device-only settings (DataStore). API keys are typed by the user on the
+ * device and never committed to the repo. The Google OAuth client ID ships
+ * with the Flow Web client as default (a client ID is a public identifier,
+ * not a secret) and can still be changed on the device.
  * Defaults match the hybrid APK (see apk/AI_SETUP.md and apk/GOOGLE_SETUP.md).
  */
 class SettingsStore(context: Context) {
@@ -38,13 +40,16 @@ class SettingsStore(context: Context) {
         const val DEFAULT_AI_PROVIDER = "gemini"
         const val GOOGLE_CLIENT_ID_PLACEHOLDER =
             "YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com"
+        /** Flow Web OAuth client (Google Cloud project "Flow", flow-517222). */
+        const val DEFAULT_GOOGLE_CLIENT_ID =
+            "296472258730-7vtf6gvel0sm38aine203i70ph3v6aui.apps.googleusercontent.com"
     }
 
     val geminiApiKey: Flow<String> = store.data.map { it[GEMINI_API_KEY] ?: "" }
     val geminiModel: Flow<String> = store.data.map { it[GEMINI_MODEL] ?: DEFAULT_GEMINI_MODEL }
     val aiProvider: Flow<String> = store.data.map { it[AI_PROVIDER] ?: DEFAULT_AI_PROVIDER }
     val googleClientId: Flow<String> =
-        store.data.map { it[GOOGLE_CLIENT_ID] ?: GOOGLE_CLIENT_ID_PLACEHOLDER }
+        store.data.map { it[GOOGLE_CLIENT_ID] ?: DEFAULT_GOOGLE_CLIENT_ID }
 
     val heroId: Flow<String> = store.data.map { it[HERO_ID] ?: Heroes.TRICKSTER.id }
     val darkMode: Flow<Boolean> = store.data.map { it[DARK_MODE] ?: false }
