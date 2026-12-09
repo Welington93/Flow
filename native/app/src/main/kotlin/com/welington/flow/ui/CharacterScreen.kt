@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.welington.flow.data.FlowRepository
 import com.welington.flow.data.Heroes
+import com.welington.flow.data.SettingsStore
 import com.welington.flow.data.lootForStreak
 import com.welington.flow.data.rankForLevel
 import com.welington.flow.ui.theme.Gold
@@ -312,6 +313,45 @@ fun CharacterScreen(
                         text = "Conecte para sincronizar a agenda.",
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    val googleClientId by repo.settings.googleClientId
+                        .collectAsStateWithLifecycle(initialValue = "")
+                    var clientIdText by remember(googleClientId) {
+                        mutableStateOf(
+                            if (googleClientId == SettingsStore.GOOGLE_CLIENT_ID_PLACEHOLDER) ""
+                            else googleClientId
+                        )
+                    }
+                    var clientIdSaved by remember { mutableStateOf(false) }
+                    OutlinedTextField(
+                        value = clientIdText,
+                        onValueChange = { clientIdText = it; clientIdSaved = false },
+                        label = { Text("ID do cliente Google") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            val id = clientIdText.trim()
+                            if (id.isNotEmpty()) {
+                                scope.launch {
+                                    repo.settings.setGoogleClientId(id)
+                                    clientIdSaved = true
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Salvar")
+                    }
+                    if (clientIdSaved) {
+                        Text(
+                            text = "ID salvo.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Leaf
+                        )
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = onGoogleSignInClick,
