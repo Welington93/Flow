@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
         val assistant = AssistantFactory.create(container.settings, container.repo)
 
         setContent {
-            val darkMode by container.settings.darkMode.collectAsState(initialValue = false)
+            val darkMode by container.settings.darkMode.collectAsState(initial = false)
             FlowTheme(darkTheme = darkMode) {
                 val navController = rememberNavController()
                 val scope = rememberCoroutineScope()

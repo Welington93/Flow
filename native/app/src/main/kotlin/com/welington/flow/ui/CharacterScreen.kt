@@ -67,17 +67,17 @@ fun CharacterScreen(
     val today = todayKey()
     var bossCovered by remember { mutableStateOf(0) }
     var bossTotal by remember { mutableStateOf(0) }
+    val level = profile?.level ?: 1
+    val xp = profile?.xp ?: 0
+    val hp = profile?.hp ?: 100
+    val mana = profile?.mana ?: 100
+    val loot = lootForStreak(profile?.streakDays ?: 0)
     LaunchedEffect(areas, xp) {
         val (covered, total) = repo.bossProgress(today)
         bossCovered = covered
         bossTotal = total
     }
 
-    val level = profile?.level ?: 1
-    val xp = profile?.xp ?: 0
-    val hp = profile?.hp ?: 100
-    val mana = profile?.mana ?: 100
-    val loot = lootForStreak(profile?.streakDays ?: 0)
 
     LazyColumn(
         modifier = modifier

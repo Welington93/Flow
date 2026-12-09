@@ -1,5 +1,6 @@
 package com.welington.flow.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -472,6 +473,7 @@ private fun EventCard(
 }
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 private fun TaskRow(repo: FlowRepository, task: EventTask, enabled: Boolean) {
     val scope = rememberCoroutineScope()
     var running by remember(task.id) { mutableStateOf(false) }

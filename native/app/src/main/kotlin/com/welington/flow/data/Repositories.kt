@@ -276,12 +276,15 @@ class GameEngine(
         val windowStart = today.minusDays(GameRules.DAILY_MISSION_WINDOW_DAYS).toString()
         val yesterday = today.minusDays(1).toString()
         val candidates = areas.filter { foldText(it.name) != "sono" }
-        val ranked = candidates.sortedWith(
-            compareBy(
-                { ledgerDao.lastActivityDateByArea(it.name) ?: "0000-00-00" },
-                { ledgerDao.sumXpByAreaSince(it.name, windowStart, yesterday) }
-            )
-        )
+        // DAO calls are suspend: score first, then sort with plain values.
+        val scored = candidates.map { area ->
+            val last = ledgerDao.lastActivityDateByArea(area.name) ?: "0000-00-00"
+            val xp14 = ledgerDao.sumXpByAreaSince(area.name, windowStart, yesterday)
+            area to (last to xp14)
+        }
+        val ranked = scored.sortedWith(
+            compareBy({ it.second.first }, { it.second.second })
+        ).map { it.first }
         ranked.take(GameRules.DAILY_MISSION_COUNT).forEach { area ->
             missionDao.insert(
                 DailyMission(dateKey = dateKey, areaId = area.id, areaName = area.name, title = "Treinar ${area.name}")
