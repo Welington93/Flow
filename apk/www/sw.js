@@ -1,5 +1,5 @@
-/* Flow PWA service worker — v1. Bump CACHE when shipping a new version. */
-const CACHE = 'flow-pwa-v1';
+/* Flow PWA service worker — v2. Bump CACHE when shipping a new version. */
+const CACHE = 'flow-pwa-v2';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './icons/icon.svg'];
 self.addEventListener('install', (e) => {
