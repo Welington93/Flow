@@ -118,8 +118,9 @@ native/
   não lança gastos.
 - **Login do Google**: lê só a "Minha Agenda" (Calendar API, só leitura),
   com cache local. Sem as credenciais configuradas (ver
-  `apk/GOOGLE_SETUP.md`), usa a agenda local. O client ID é placeholder
-  no código (`YOUR_GOOGLE_OAUTH_CLIENT_ID`).
+  `apk/GOOGLE_SETUP.md`), usa a agenda local. O client ID do cliente Web
+  "Flow Web" já vem configurado como padrão no código e pode ser trocado
+  na Ficha do personagem.
 - **Ajustes**: Dano (uma linha por área, todas as áreas), Escala de
   trabalho (data-âncora, período e horas de trabalho) e modo escuro.
   Sem tiles de Assistente/Comércio — eles vivem na barra de baixo.
