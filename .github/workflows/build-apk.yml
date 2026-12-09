@@ -62,8 +62,9 @@ jobs:
             *=) echo "Secret ends with base64 padding." ;;
             *) CLEAN="${CLEAN}=="; echo "Secret had no trailing padding; restored it (length now ${#CLEAN})." ;;
           esac
-          printf '%s' "$CLEAN" | base64 -di > android/release.keystore
-          echo "Decoded keystore: $(wc -c < android/release.keystore) bytes"
+          printf '%s' "$CLEAN" | base64 -di > android/app/release.keystore
+          echo "Decoded keystore: $(wc -c < android/app/release.keystore) bytes"
+          sha256sum android/app/release.keystore
       - name: Build release APK
         working-directory: apk/android
         env:
