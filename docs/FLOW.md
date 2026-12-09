@@ -33,11 +33,11 @@ O painel principal NÃO deve ser transformado em PWA. A cópia PWA é separada e
 
 ## 2. Fonte dos eventos — Google Agenda
 
-- Ler só o calendário principal do usuário, a **"Minha Agenda"** no Google Agenda. Ignorar todos os outros calendários, mesmo que apareçam desativados na visualização (inclusive o da sobrinha).
+- Ler só o calendário principal do usuário, a **"Minha Agenda"** no Google Agenda. Ignorar todos os outros calendários, mesmo que apareçam desativados na visualização.
 - Sincronização nos dois sentidos: o painel lê a agenda e também escreve nela (criar, editar e cancelar eventos no painel reflete no Google Agenda). A escrita foi implementada em 2026-12-04, mas **não pôde ser confirmada na checagem** — depende do teste do usuário criando ou editando um evento no painel.
 - Se o usuário apagar um evento direto no Google Agenda, ele deve desaparecer por completo do painel, sem deixar rastros na rota, no Calendário, no ramal do cancelado, em sessão, tarefas ou XP.
 - O clima vem sempre da localização atual do usuário (fonte atual: Open-Meteo), não de uma cidade fixa. O dado do tempo continua por dentro só para chover no mapa quando chove de verdade — não há botão de clima no topo.
-- Escala de trabalho do usuário: **12x36** (12h de trabalho, 36h de folga, trabalho das 06h às 18h). Em dia de trabalho, excluir o evento `Bible` da agenda.
+- A rotina de trabalho é configurável (ex.: uma escala com dias de trabalho e dias de folga). Em dia de trabalho, um evento configurado pode ser excluído da agenda do dia.
 
 ### Limites conhecidos das cópias
 
@@ -93,7 +93,7 @@ O painel principal NÃO deve ser transformado em PWA. A cópia PWA é separada e
 
 - `id`, `name`, `keywords`: palavras-chave que reconhecem a área pelo nome do evento e pelo conteúdo das tarefas
 - `color`
-- O nome do evento sozinho deve bastar para definir o tipo de atividade e a habilidade (Movimento, Intelectual etc.).
+- O nome do evento sozinho deve bastar para definir o tipo de atividade e a habilidade (ex.: física, intelectual etc.).
 - Áreas em desenvolvimento (ver seção 8) são marcadas no servidor e entram no reconhecimento da agenda e na escolha das missões diárias.
 
 ### Inimigo (`Enemy`)
@@ -173,20 +173,20 @@ O painel principal NÃO deve ser transformado em PWA. A cópia PWA é separada e
 - São missões das **áreas das quais o usuário está se afastando**, para ele ficar equilibrado. A escolha lê os minutos de tarefas dos **14 dias anteriores** ao dia (o dia em si nunca conta, para o que ele faz hoje não trocar as missões no meio do dia) e ordena as áreas por negligência: mais tempo sem um único minuto de tarefa primeiro, depois menos minutos na janela, depois menos XP ganho na área. A escolha é estável durante o dia inteiro e se renova no dia seguinte. São no máximo **3 missões** por dia.
 - O inimigo de uma missão diária não finalizada **não ataca e não tira XP** (correção de 2026-12-09: a regra antiga de −10 XP foi removida). A missão não feita só termina com o dia.
 - Dentro da missão, o sistema é de tarefas, não de botões de dano: o dano vem dos minutos das tarefas, e a missão se conclui sozinha quando os minutos cobrem o HP do inimigo. As tarefas dos eventos da área contam também. Batalhas de cards de eventos mantêm os botões de dano.
-- Refeições (café da manhã, lanche, almoço, janta) e sono **não são batalhas**: são momentos de recuperar energia. Concluir devolve +20 HP e +10 mana. Preparar a refeição continua sendo batalha. A área Sono nunca vira Missão diária. O relato de como foi o sono é feito pelo usuário ao acordar, na conversa com a assistente.
+- Refeições (café da manhã, lanche, almoço, janta) e sono **não são batalhas**: são momentos de recuperar energia. Concluir devolve +20 HP e +10 mana. Preparar a refeição continua sendo batalha. A área de sono/descanso nunca vira Missão diária. O relato de como foi o sono é feito pelo usuário ao acordar, na conversa com a assistente.
 
 ---
 
 ## 8. Ficha do Personagem (`CharacterSheet`)
 
 - O botão do avatar (Trickster) na barra de baixo abre só a Ficha do Personagem: desenho do Trickster, nível, Poder, sequência, Ouro, chefe da semana, história, HP e mana. Sem mapa na ficha.
-- **Áreas que ele está desenvolvendo** (pedido de 2026-12-09), cada uma com suas atividades, seu XP e quantas vezes foi feita, e opção de **adicionar mais áreas** (nome + atividades):
-  - **Físico** — Capoeira, Calistenia
-  - **Estudo** — Inglês
-  - **Espiritual** — Bíblia, Oração
-- As áreas adicionadas entram na mesma lista, no reconhecimento da agenda e na escolha das missões diárias. As outras áreas da vida (Movimento, Trabalho, Social etc.) não aparecem nesta seção.
+- **Áreas que ele está desenvolvendo** (pedido de 2026-12-09), cada uma com suas atividades, seu XP e quantas vezes foi feita, e opção de **adicionar mais áreas** (nome + atividades). Exemplo genérico (não são os dados de ninguém):
+  - **Área A** — Atividade 1, Atividade 2
+  - **Área B** — Atividade 3
+  - **Área C** — Atividade 4, Atividade 5
+- As áreas adicionadas entram na mesma lista, no reconhecimento da agenda e na escolha das missões diárias. As demais áreas da vida não aparecem nesta seção.
 - A aba Atributos foi apagada por enquanto (2026-12-08): sumiram a aba e a lista; os dados de XP por área continuam gravados, só perderam a tela. Os atributos manuais (Inteligência, Sabedoria, Força, Carisma, Liderança, Ordem) foram desfeitos em 2026-12-07 por ordem do usuário — só vale o que a IA está criando.
-- O botão **Campanha** foi apagado com tudo dentro dele (campanhas, Destino e metas) em 2026-12-08. Os dados continuam gravados no servidor, só perderam as telas. A meta pessoal "Inglês todo dia" continua como objetivo pessoal separado.
+- O botão **Campanha** foi apagado com tudo dentro dele (campanhas, Destino e metas) em 2026-12-08. Os dados continuam gravados no servidor, só perderam as telas.
 
 ---
 
@@ -203,11 +203,11 @@ O painel principal NÃO deve ser transformado em PWA. A cópia PWA é separada e
 
 - Play no horário: **+10 XP**. Concluir o evento: **+20 XP**. Completar todos os eventos do dia: **+30 XP e +1 dia de sequência**. Nível a cada **100 XP**. XP por área da vida.
 - Aviso 5 minutos antes do início de um evento, para dar o play e ganhar os 10 XP. Tolerância de atraso para o play no horário é de 5 minutos. Se atrasar mais de 5 minutos, ainda pode dar o play, mas só ganha o XP do término (+20), não os +10.
-- Missão épica (dia de trabalho na escala 12x36, soma dos timers das tarefas chegando a 2h, ou título difícil) paga **XP dobrado**.
+- Missão épica (dia de trabalho configurado, soma dos timers das tarefas chegando a 2h, ou título difícil) paga **XP dobrado**.
 - Combo ×2 após 3 plays no horário seguidos: os golpes viram GOLPE ESPECIAL, com dano dobrado. Um play atrasado quebra o combo.
 - Energia como HP e Mana: sono recupera HP; pausa e oração recuperam Mana; missões gastam energia. Botão **Descansar** (+25 HP, +25 mana) e aviso de energia baixa.
 - Títulos do Capitão, de Grumete a Yonkou, conforme o nível. Cada terra da jornada tem um guardião maior barrando o caminho.
-- Revisão semanal de **sábado às 19h** como chefe da semana, valendo **+100 XP**.
+- Revisão semanal (dia e hora definidos pelo usuário) como chefe da semana, valendo **+100 XP**.
 - Loot visual: barco dourado com 7 dias de sequência, roupa dourada com 14, ilhas douradas com 30.
 - Inimigos de RPG de verdade (bestiário do reino: Slime, Goblin, Esqueleto, Orc, Golem, Harpia, Troll, Aranha Gigante etc.), nunca baseados no nome do evento ou no atributo. Cada inimigo tem HP, XP de recompensa e visual próprio, crescendo com o nível (níveis 1 a 5; vencer o mesmo nível em 2 dias destrava o próximo). Os inimigos voltam todo dia; área nova ganha inimigo na hora.
 - Dano só pelo tempo de tarefas — ver seção 9.
@@ -257,13 +257,13 @@ O painel principal NÃO deve ser transformado em PWA. A cópia PWA é separada e
 - O que conta é a tarefa marcada como concluída — mas só o tempo decorrido, não a duração inteira. Marcar sem o timer ter rodado vale 0 minutos. Marcar com o timer pausado (ex.: 9 min restantes de 20) vale o tempo decorrido (11 min), não os 20.
 - Se o usuário ticar uma tarefa sem querer, dá para tirar o tique e voltar a contar de onde parou, sem perder o tempo já feito. Ao desmarcar, os minutos saem da meta imediatamente, o timer volta pausado exatamente onde parou, com o tempo decorrido guardado (`elapsed_ms`), e o XP da área da tarefa é removido.
 - Tarefa concluída mostra o selo "⏱ N min feitos".
-- O painel lê as tarefas também para pegar as palavras-chave que reconhecem a área da vida, e não só o nome do evento — ex.: "Oração" dentro do evento "Bíblia". Tarefa concluída com palavra-chave de outra área soma +5 XP para aquela área também, sem tirar o XP normal da missão.
+- O painel lê as tarefas também para pegar as palavras-chave que reconhecem a área da vida, e não só o nome do evento — ex.: "Atividade 1" dentro do evento "Evento A". Tarefa concluída com palavra-chave de outra área soma +5 XP para aquela área também, sem tirar o XP normal da missão.
 
 ---
 
 ## 13. Assistente Muse (`Assistant`)
 
-- A assistente do Flow é a **Muse**, com memória longa: lembra do usuário, do destino, da escala 12x36, da energia e dos dias recentes, e continua a conversa dias depois.
+- A assistente do Flow é a **Muse**, com memória longa: lembra do usuário, do destino, da rotina de trabalho configurada, da energia e dos dias recentes, e continua a conversa dias depois.
 - Tela com o fio da conversa e seção "Memória dela", onde o usuário vê os fatos e pode mandar esquecer.
 - Se escrever para a IA, ela responde em texto, com botão de alto-falante abaixo para ouvir. A conversa é mais humanizada, com caixa de texto para conversar como com a Muse, e atende a tudo que ele pedir, com acesso a todos os ícones e funções — se pedir para lançar um gasto ou despesa, ela faz.
 - Ao abrir a conversa, o foco vai para a caixa de texto. Abaixo da caixa, botão de voltar ao mapa (só ícone). Não há botão "Registrar atividade": quando precisar, ele pede na caixa de texto.
@@ -339,16 +339,16 @@ Regra combinada com o usuário (2026-12-08): ele muda o Flow na Muse e a Muse at
 
 ---
 
-## 19. Regras do usuário (não copiar como padrão)
+## 19. Configurações do usuário (parâmetros, não padrão)
 
-Estas regras são específicas do usuário original e devem ser parâmetros, não padrão fixo, num app para outra pessoa:
+Estas configurações são de cada usuário e devem ser parâmetros, não padrão fixo, num app para outra pessoa:
 
-- Escala de trabalho 12x36 (12h de trabalho, 36h de folga, trabalho das 06h às 18h). Em dia de trabalho, excluir o evento Bible da agenda.
-- Meta pessoal "Inglês todo dia": praticar inglês todo dia, nem que seja pouco.
-- Revisão semanal aos sábados às 19h (America/Campo_Grande) para organizar as áreas da vida.
-- Insuficiência adrenal: energia muito instável. Por isso o app pergunta antes das atividades como o usuário está se sentindo em bem-estar e energia, sugere preparação e cria na hora tarefas de autorregulação mental e física no painel.
-- Objetivo de longo prazo: ter liberdade geográfica quando ficar velho; para isso, ganhar dinheiro pela internet e ganhar em dólar. O planejamento do Flow e a IA devem corrigir a rota e as ações para chegar lá.
-- Mora em Três Lagoas, Mato Grosso do Sul. O clima do painel pega da localização atual dele.
+- Rotina de trabalho configurável (ex.: uma escala com dias de trabalho e dias de folga, com horários definidos pelo usuário). Em dia de trabalho, um evento configurado pode ser excluído da agenda do dia.
+- Meta pessoal de prática diária (ex.: praticar uma atividade todo dia, nem que seja pouco).
+- Revisão semanal (dia e hora definidos pelo usuário) para organizar as áreas da vida.
+- Energia instável: por isso o app pergunta antes das atividades como o usuário está se sentindo em bem-estar e energia, sugere preparação e cria na hora tarefas de autorregulação mental e física no painel.
+- Objetivo de longo prazo (ex.: liberdade geográfica): o planejamento do Flow e a IA devem corrigir a rota e as ações para chegar lá.
+- O clima do painel pega da localização atual do usuário.
 
 ---
 
@@ -375,5 +375,5 @@ Estas regras são específicas do usuário original e devem ser parâmetros, nã
 - **2026-12-05:** Ordem da rota invertida; eventos concluídos e cancelados apagados; 9 áreas sugeridas pela neurociência/psicologia adicionadas às 3 existentes (total 11); XP e avisos de 5 min definidos; modo econômico 05:20; timer não reinicia ao expandir.
 - **2026-12-06:** Botões de ação só com símbolo no card expandido; timer editável por segurar; Dormir como chegada; Acordar como partida; ciclo pomodoro (só exibição); Metas em horas, contando minutos das tarefas; PWA reconstruída idêntica ao Flow; documentação completa v1 e desenho técnico enviados à pasta Project (Arthuislan).
 - **2026-12-07:** Tema voltou a One Piece, Pixel Realm, sem pixelado; avatar Trickster (antes Sylas); RPG de verdade aprovado (HP/Mana, títulos, missões épicas, combo, chefe semanal, loot); financeiro completo; atributos manuais desfeitos; botão Inimigos removido.
-- **2026-12-08:** Assistente do Flow substituída pela Muse (memória longa); Campanha criada e depois apagada com tudo dentro; Atributos apagados por enquanto; Trabalho e propósito virou Trabalho; Limpeza e organização virou Preparação; dano corrigido para só tempo de tarefas; inimigos viraram monstros de RPG; mapa medieval 2D em aquarela; Cards como vista inicial com foco no card de agora; repositório `Welington93/Flow` criado e tornado público; PWA publicada no GitHub Pages; APK Capacitor criado; build no GitHub Actions passou às 21:06; Release v1.0.0 às 21:14.
-- **2026-12-09:** Release v1.1.0 com APK assinado com chave estável; v1.1.0 saiu sem a arte real (mapa com ovais chapados) — correção v1.1.1 em andamento com as 32 imagens reais do Flow. Missões diárias: não vencem, renovam todo dia, das áreas em afastamento, placar de concluídas, sem texto explicativo, sem ataque por missão não feita. Ficha do Personagem com as áreas em desenvolvimento (Físico, Estudo, Espiritual) e opção de adicionar mais. Dano editável por área em Ajustes, padrão 5 minutos = 1 de dano. Documentação reescrita e movida para `docs/FLOW.md` no repo (canônica).
+- **2026-12-08:** Assistente do Flow substituída pela Muse (memória longa); Campanha criada e depois apagada com tudo dentro; Atributos apagados por enquanto; renomeação de áreas; dano corrigido para só tempo de tarefas; inimigos viraram monstros de RPG; mapa medieval 2D em aquarela; Cards como vista inicial com foco no card de agora; repositório `Welington93/Flow` criado e tornado público; PWA publicada no GitHub Pages; APK Capacitor criado; build no GitHub Actions passou às 21:06; Release v1.0.0 às 21:14.
+- **2026-12-09:** Release v1.1.0 com APK assinado com chave estável; v1.1.0 saiu sem a arte real (mapa com ovais chapados) — correção v1.1.1 em andamento com as 32 imagens reais do Flow. Missões diárias: não vencem, renovam todo dia, das áreas em afastamento, placar de concluídas, sem texto explicativo, sem ataque por missão não feita. Ficha do Personagem com as áreas em desenvolvimento e opção de adicionar mais. Dano editável por área em Ajustes, padrão 5 minutos = 1 de dano. Documentação reescrita e movida para `docs/FLOW.md` no repo (canônica), sem dados pessoais do usuário — só exemplos genéricos.
