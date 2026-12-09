@@ -5,6 +5,7 @@
 # Google Sign-In only works after the OAuth client IDs from
 # apk/GOOGLE_SETUP.md are configured (and a release keystore is used,
 # because the CI debug keystore changes every run).
+
 name: Build Flow APK
 
 on:
@@ -46,6 +47,7 @@ jobs:
       - name: Generate Android launcher icons and splash screens
         run: |
           pip install pillow -q
+          mkdir -p android/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi} android/app/src/main/res/drawable
           python3 scripts/generate-icons.py
       - name: Sync Capacitor
         run: npx cap sync android
