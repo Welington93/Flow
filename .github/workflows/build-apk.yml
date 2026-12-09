@@ -1,11 +1,11 @@
 # Builds the Flow APK on every push to main (the local VM cannot run
 # Gradle: its daemon dies on client<->daemon communication, so CI is
-# the build route). The APK is uploaded as a workflow artifact
-# (app-debug.apk). No secrets are needed for the debug build.
+# the build route). The APK is built as RELEASE and signed with the
+# stable release keystore from the repo secrets (ANDROID_KEYSTORE_BASE64,
+# KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). The signed APK is uploaded
+# as the workflow artifact (app-release.apk).
 # Google Sign-In only works after the OAuth client IDs from
-# apk/GOOGLE_SETUP.md are configured (and a release keystore is used,
-# because the CI debug keystore changes every run).
-
+# apk/GOOGLE_SETUP.md are configured.
 name: Build Flow APK
 
 on:
@@ -51,12 +51,23 @@ jobs:
           python3 scripts/generate-icons.py
       - name: Sync Capacitor
         run: npx cap sync android
-      - name: Build debug APK
+      - name: Decode release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then echo "Missing secret ANDROID_KEYSTORE_BASE64 — add the release keystore to the repo secrets."; exit 1; fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/release.keystore
+      - name: Build release APK
         working-directory: apk/android
-        run: gradle assembleDebug --no-daemon
+        env:
+          KEYSTORE_FILE: release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: flow-debug-apk
-          path: apk/android/app/build/outputs/apk/debug/app-debug.apk
+          name: flow-release-apk
+          path: apk/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
