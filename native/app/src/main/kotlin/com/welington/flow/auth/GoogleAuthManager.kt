@@ -32,10 +32,10 @@ import java.util.concurrent.TimeUnit
 /**
  * Google Sign-In + read-only Google Calendar sync ("Minha Agenda").
  *
- * The OAuth client ID comes from [SettingsStore] (typed by the user on the
- * device). Until it is configured the placeholder
- * `YOUR_GOOGLE_OAUTH_CLIENT_ID` is used and sign-in simply fails
- * gracefully — no real credential is ever committed to the repo.
+ * The OAuth client ID comes from [SettingsStore]: the Flow Web client ID
+ * ships as the default (see [SettingsStore.DEFAULT_GOOGLE_CLIENT_ID]) and
+ * can still be changed on the device. It is a public identifier, not a
+ * secret — no real credential is ever committed to the repo.
  *
  * Calendar sync is best-effort: any failure (not signed in, no token,
  * no network, non-200 HTTP) just returns without throwing.
