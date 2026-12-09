@@ -1,6 +1,6 @@
 {
   "background_color": "#faf3df",
-  "description": "Painel diário em RPG: mapa isométrico, missões, XP, campanhas e agenda.",
+  "description": "Painel diário em RPG: cards por evento, mapa em aquarela, missões diárias, XP e Ouro.",
   "display": "standalone",
   "icons": [
     {
