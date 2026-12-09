@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Flow palette (same as the web Flow / Figma tokens). -->
+    <color name="parchment">#E9DEC6</color>
+    <color name="surface">#FAF3DF</color>
+    <color name="gold">#A86E0C</color>
+    <color name="night">#16283D</color>
+    <color name="ink">#1F2A44</color>
+    <color name="leaf">#2E6B4F</color>
+</resources>
