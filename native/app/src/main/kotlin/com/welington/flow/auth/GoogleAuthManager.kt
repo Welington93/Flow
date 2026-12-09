@@ -176,7 +176,8 @@ class GoogleAuthManager(context: Context, private val settings: SettingsStore) {
         val result = mutableListOf<com.welington.flow.data.DayEvent>()
         for (i in 0 until items.length()) {
             val item = items.optJSONObject(i) ?: continue
-            val googleId = item.optString("id").ifBlank { continue }
+            val googleId = item.optString("id")
+            if (googleId.isBlank()) continue
             val title = item.optString("summary").ifBlank { "Sem título" }
             val startMillis = parseEventTime(item.optJSONObject("start")) ?: continue
             val endMillis = parseEventTime(item.optJSONObject("end"))

@@ -28,7 +28,7 @@ class GeminiAssistant(
 
     companion object {
         private const val BASE_URL = "https://generativelanguage.googleapis.com"
-        private const val SYSTEM_INSTRUCTION = """
+        private val SYSTEM_INSTRUCTION = """
             Você é a Muse, assistente do jogo Flow, um RPG da vida real do jogador.
             Ele é o Capitão e você o ajuda com missões, energia, rotina e organização
             das áreas da vida (Inglês, Espiritual, Movimento, Social, Trabalho).
