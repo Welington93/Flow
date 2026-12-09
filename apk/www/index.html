@@ -16,39 +16,51 @@
   <div class="row"><span class="pill" id="xpPill">0 XP</span><span class="pill" id="levelPill">Nv 1</span></div>
 </header>
 <main>
-  <div id="offlineBar" class="installBar" hidden>📵 Offline — usando os dados salvos no aparelho. Mapa, missões, tarefas, XP, campanhas e Ouro continuam funcionando.</div>
+  <div id="offlineBar" class="installBar" hidden>📵 Offline — usando os dados salvos no aparelho. Cards, mapa, missões, tarefas, XP e Ouro continuam funcionando.</div>
   <div id="installBar" class="installBar" hidden>📲 Instale o Flow no celular para usar offline. <button id="installBtn">Instalar app</button></div>
   <div id="updateBar" class="installBar" hidden>✨ Nova versão disponível. <button onclick="location.reload()">Atualizar agora</button></div>
 
-  <section id="tab-mapa" class="tab active">
-    <div class="card">
-      <div class="row"><b>❤️ HP <span id="hpText"></span></b><div class="bar hp" style="flex:1"><i id="hpBar"></i></div></div>
-      <div class="row" style="margin-top:6px"><b>🔮 Mana <span id="manaText"></span></b><div class="bar mana" style="flex:1"><i id="manaBar"></i></div></div>
-      <p class="muted">Trickster, O Sábio — toque num lugar do mapa para ele andar até lá. Clicar num evento abre o card no próprio mapa.</p>
+  <section id="tab-cards" class="tab active">
+    <div class="viewToggle" role="tablist" aria-label="Vista principal">
+      <button id="viewCardsBtn" class="active">🃏 Cards</button>
+      <button id="viewMapBtn">🗺️ Mapa</button>
     </div>
-    <div id="mapWrap">
-      <div id="mapInner"></div>
-      <div class="mapControls"><button id="zoomIn">＋</button><button id="zoomPct">100%</button><button id="zoomOut">－</button><button id="resetView">Centralizar</button></div>
-      <div id="mapHint">Arraste para mover • pinça / botões para zoom • toque num ponto</div>
+
+    <div id="cardsView">
+      <div class="card statusCard">
+        <div class="row"><b>❤️ HP <span id="hpText"></span></b><div class="bar hp" style="flex:1"><i id="hpBar"></i></div></div>
+        <div class="row" style="margin-top:6px"><b>🔮 Mana <span id="manaText"></span></b><div class="bar mana" style="flex:1"><i id="manaBar"></i></div></div>
+        <p class="muted" id="streakText"></p>
+      </div>
+      <button id="dailyBtn" class="dailyBtn">🎯 Missões diárias — abrir</button>
+      <div id="dailyList" hidden></div>
+      <div id="cardsList"></div>
     </div>
-    <div id="dailyBox"></div>
+
+    <div id="mapView" hidden>
+      <div id="mapWrap">
+        <div id="mapInner"></div>
+        <div class="mapControls"><button id="zoomIn" title="Aproximar">＋</button><button id="zoomPct" title="Voltar a 100%">100%</button><button id="zoomOut" title="Afastar">－</button><button id="resetView" title="Ver o mapa inteiro">Ver tudo</button></div>
+        <div id="mapHint">Arraste para mover • pinça / roda / botões para zoom • toque num ponto para ver o card</div>
+      </div>
+      <div class="row mapNav">
+        <button class="ghost" id="prevStopBtn">◀ Anterior</button>
+        <span id="mapPlaceLabel" class="muted" style="flex:1;text-align:center"></span>
+        <button class="ghost" id="nextStopBtn">Próximo ▶</button>
+      </div>
+      <p class="muted">O card de um lugar só aparece quando você toca no ponto. Andar com Anterior/Próximo não abre card nenhum.</p>
+    </div>
+  </section>
+
+  <section id="tab-calendario" class="tab">
     <div class="card"><h3>＋ Novo evento</h3>
       <label>Título</label><input id="evTitle" placeholder="Ex.: Inglês, Trabalho, Prep. Jantar">
       <div class="row"><div style="flex:1"><label>Início</label><input id="evStart" type="time" value="09:00"></div><div style="flex:1"><label>Fim</label><input id="evEnd" type="time" value="10:00"></div></div>
       <label>Área</label><select id="evArea"></select>
       <button id="addEventBtn">Adicionar evento de hoje</button>
-      <p class="muted">Começa vazio: sem agenda de exemplo e sem dados de ninguém. Refeições e sono são recuperação de energia, não batalha. Preparar refeição enfrenta a Escassez; comer enfrenta a Fome.</p>
+      <p class="muted">Começa vazio: sem agenda de exemplo e sem dados de ninguém. Refeições e sono são recuperação de energia, não batalha. Preparar refeição é batalha.</p>
     </div>
-  </section>
-
-  <section id="tab-campanha" class="tab">
-    <div class="card"><h3>🎯 Destino</h3><p id="destinoText"></p><label>Editar destino</label><input id="destinoInput"><button id="saveDestino">Salvar destino</button></div>
-    <div id="campaignBox"></div>
-    <div class="card"><h3>＋ Nova campanha</h3><label>Título</label><input id="campTitle" placeholder="Ex.: Inglês em 3 meses"><label>Objetivo final</label><input id="campGoal" placeholder="Ex.: falar sem travar"><button id="addCampBtn">Criar campanha</button></div>
-  </section>
-
-  <section id="tab-atributos" class="tab"><div id="areasBox"></div>
-    <div class="card"><h3>＋ Nova área</h3><input id="newArea" placeholder="Ex.: Financeiro"><button id="addAreaBtn">Adicionar área</button></div>
+    <div id="calList"></div>
   </section>
 
   <section id="tab-ouro" class="tab">
@@ -65,7 +77,7 @@
   <section id="tab-muse" class="tab">
     <div class="card"><h3>💬 Muse</h3>
       <p><span class="pill" id="aiModePill">Muse local (offline)</span></p>
-      <p class="muted">Converse como com a Muse. Ela conhece seu destino, suas áreas e suas missões. Peça para lançar um gasto ou criar um evento.</p>
+      <p class="muted">Converse como com a Muse. Ela conhece suas missões e sua energia. Peça para lançar um gasto ou criar um evento.</p>
       <div class="chat" id="chatBox"></div>
       <div class="row"><input id="chatInput" placeholder="Escreva aqui..." style="flex:1"><button id="micBtn" title="Falar">🎙️</button><button id="sendChat">Enviar</button></div>
       <div class="row"><button class="ghost" id="speakBtn">🔊 Ouvir última resposta</button><button class="ghost" id="clearChatBtn">Limpar conversa</button></div>
@@ -83,7 +95,7 @@
       <div class="row"><input id="newMemory" placeholder="Lembrar disso... (ex.: prefiro treinar de manhã)" style="flex:1"><button id="addMemoryBtn">Lembrar</button></div>
     </div>
     <div class="card"><h3>⚙️ IA online (opcional)</h3>
-      <p class="muted">Padrão: <b>Google Gemini</b> — grátis no Google AI Studio. Crie sua chave em <b>aistudio.google.com/app/apikey</b> e cole abaixo. Com chave e internet, a Muse responde com IA de verdade usando seu destino, missões, energia e finanças como contexto. Sem chave ou offline, ela responde com a assistente local — e avisa. A chave fica só neste aparelho, nunca vai para o repositório.</p>
+      <p class="muted">Padrão: <b>Google Gemini</b> — grátis no Google AI Studio. Crie sua chave em <b>aistudio.google.com/app/apikey</b> e cole abaixo. Com chave e internet, a Muse responde com IA de verdade usando suas missões, energia e finanças como contexto. Sem chave ou offline, ela responde com a assistente local — e avisa. A chave fica só neste aparelho, nunca vai para o repositório.</p>
       <label>Provedor</label><select id="aiProvider"><option value="gemini" selected>Google Gemini (padrão)</option><option value="openai">OpenAI (ou compatível)</option><option value="anthropic">Anthropic (Claude)</option></select>
       <label>Modelo</label><input id="aiModel" placeholder="gemini-3.8-flash">
       <label>Endpoint (só OpenAI compatível — deixe vazio para api.openai.com)</label><input id="aiEndpoint" placeholder="https://api.openai.com/v1">
@@ -98,17 +110,18 @@
       <p class="muted" id="googleLastSync"></p>
       <div class="row"><button id="googleSignInBtn">Entrar com Google</button><button class="ghost" id="googleSignOutBtn">Sair</button></div>
       <div class="row" style="margin-top:6px"><button id="googleSyncBtn">Sincronizar agenda agora</button></div>
-      <p class="muted">Lê só a sua agenda (somente leitura) dos próximos 30 dias e coloca os eventos no mapa. Os eventos ficam salvos no aparelho e aparecem offline; ao voltar a internet, a sincronização traz os novos e os alterados. Para ativar, é preciso criar o Client ID no Google Cloud — veja GOOGLE_SETUP.md. Sem ele, o botão mostra a explicação e o app continua normal.</p>
+      <p class="muted">Lê só a sua agenda (somente leitura) dos próximos 30 dias e coloca os eventos nos cards e no mapa. Os eventos ficam salvos no aparelho e aparecem offline; ao voltar a internet, a sincronização traz os novos e os alterados. Para ativar, é preciso criar o Client ID no Google Cloud — veja GOOGLE_SETUP.md. Sem ele, o botão mostra a explicação e o app continua normal.</p>
     </div>
   </section>
 </main>
 <nav>
-  <button data-tab="mapa" class="active">🗺️ Mapa</button>
-  <button data-tab="campanha">🎯 Campanha</button>
-  <button data-tab="atributos">⭐ Atributos</button>
+  <button data-tab="cards" class="active">🃏 Cards</button>
+  <button data-tab="calendario">📅 Calendário</button>
   <button data-tab="ouro">💰 Ouro</button>
   <button data-tab="muse">💬 Muse</button>
-  <button data-tab="conta">📅 Conta</button>
+  <button data-tab="conta">👤 Conta</button>
+  <button id="avatarBtn" title="Ficha do Personagem">🧙</button>
+  <button id="settingsBtn" title="Configurações">⚙️</button>
 </nav>
 <div id="modal"><div id="modalCard"></div></div>
 <script src="app.js"></script>
