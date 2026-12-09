@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Flow</string>
+    <string name="nav_missions">Missões</string>
+    <string name="nav_character">Ficha</string>
+    <string name="nav_calendar">Calendário</string>
+    <string name="nav_gold">Ouro</string>
+    <string name="nav_muse">Muse</string>
+    <string name="new_mission">Nova missão</string>
+    <string name="loading_missions">Buscando novas missões…</string>
+</resources>
