@@ -56,6 +56,15 @@ fun MuseScreen(repo: FlowRepository, assistant: AssistantService, modifier: Modi
     var sending by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
+    // Estado dos campos de IA no nível da tela: dentro do item do LazyColumn
+    // ele era descartado quando o cartão saía da tela (teclado/rolagem) e o
+    // texto colado se perdia antes do Salvar.
+    var keyText by remember { mutableStateOf("") }
+    var modelText by remember { mutableStateOf("") }
+    var keySavedMessage by remember { mutableStateOf(false) }
+    LaunchedEffect(geminiKey) { keyText = geminiKey }
+    LaunchedEffect(geminiModel) { modelText = geminiModel }
+
     // Rola para a última mensagem quando chega uma nova.
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)
@@ -187,11 +196,9 @@ fun MuseScreen(repo: FlowRepository, assistant: AssistantService, modifier: Modi
             item {
                 FlowCard {
                     SectionTitle("Configurações da IA")
-                    var keyText by remember(geminiKey) { mutableStateOf(geminiKey) }
-                    var modelText by remember(geminiModel) { mutableStateOf(geminiModel) }
                     OutlinedTextField(
                         value = keyText,
-                        onValueChange = { keyText = it },
+                        onValueChange = { keyText = it; keySavedMessage = false },
                         label = { Text("Chave Gemini") },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
@@ -200,7 +207,7 @@ fun MuseScreen(repo: FlowRepository, assistant: AssistantService, modifier: Modi
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = modelText,
-                        onValueChange = { modelText = it },
+                        onValueChange = { modelText = it; keySavedMessage = false },
                         label = { Text("Modelo") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -211,11 +218,20 @@ fun MuseScreen(repo: FlowRepository, assistant: AssistantService, modifier: Modi
                             scope.launch {
                                 repo.settings.setGeminiApiKey(keyText.trim())
                                 repo.settings.setGeminiModel(modelText.trim())
+                                keySavedMessage = true
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Salvar")
+                    }
+                    if (keySavedMessage) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Chave salva.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Leaf
+                        )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
