@@ -60,9 +60,9 @@ class GoogleAuthManager(context: Context, private val settings: SettingsStore) {
     private val _email = MutableStateFlow<String?>(null)
     val email: StateFlow<String?> = _email.asStateFlow()
 
-    /** Latest Google OAuth client ID from settings (placeholder until set). */
+    /** Latest Google OAuth client ID from settings (Flow Web client by default). */
     @Volatile
-    private var clientId: String = SettingsStore.GOOGLE_CLIENT_ID_PLACEHOLDER
+    private var clientId: String = SettingsStore.DEFAULT_GOOGLE_CLIENT_ID
 
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
