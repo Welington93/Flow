@@ -6,7 +6,21 @@ const VIEW_KEY='flow-timeline-view'; /* 'cards' | 'mapa' — padrão Cards */
 const BESTIARY=['Slime','Goblin','Morcego das Cavernas','Esqueleto','Orc','Fantasma','Harpia','Troll','Aranha Gigante','Golem','Lobo Sombrio','Serpente','Bruxa','Dragão Jovem'];
 const ENEMY_EMOJI={Slime:'🟢',Goblin:'👺',Esqueleto:'💀',Orc:'👹',Fantasma:'👻',Harpia:'🦅',Troll:'🧌',Golem:'🗿',Bruxa:'🧙‍♀️','Dragão Jovem':'🐉',default:'👹'};
 const GUARDIANS=[{land:'Vila',name:'Lobo Cinzento',hp:40},{land:'Floresta',name:'Aranha Tecelã',hp:70},{land:'Deserto',name:'Escorpião Dourado das Dunas',hp:140},{land:'Cidade Medieval',name:'Golem da Muralha',hp:200},{land:'Coração do Reino',name:'Dragão do Coração',hp:300}];
-const LANDS=[{name:'Vila',x:150,y:600},{name:'Floresta',x:320,y:420},{name:'Deserto',x:610,y:330},{name:'Cidade murada',x:830,y:500},{name:'Montanhas',x:990,y:290},{name:'Coração do Reino',x:1040,y:150}];
+/* A arte real do Flow (assets/): a pintura em aquarela do reino (realm-map-top.webp, 1920x1280, 3:2) é o fundo do mapa; os lugares, os biomas, as cenas de batalha, os interiores e o Trickster são os desenhos de verdade do Flow, não ovais nem emoji. As coordenadas abaixo são as do Flow (espaço em % sobre a pintura). */
+const REALM_MAP_STOPS=[{x:13,y:82,label:'Vila'},{x:30,y:58,label:'Floresta'},{x:50,y:36,label:'Deserto'},{x:76,y:55,label:'Cidade Medieval'},{x:89,y:13,label:'Coração do Reino'}];
+const REGION_LABELS=[{x:16,y:33,t:'FLORESTA'},{x:50,y:17.5,t:'DESERTO'},{x:87,y:43,t:'MONTANHAS'},{x:75.3,y:40,t:'CIDADE'},{x:11,y:64,t:'VILA'},{x:89,y:21,t:'CORAÇÃO'}];
+const ACTIVITY_PLACES=[
+ {name:'Biblioteca',x:74,y:49,icon:'📚',skill:'Intelectual',words:['estud','ingles','english','aprendizado','leitura','livro','curso','aula','programac','faculdade','escola','redac'],spots:[{name:'Biblioteca',x:74,y:47},{name:'Escola',x:70,y:54},{name:'Torre do Sábio',x:79,y:45},{name:'Arquivo Real',x:75,y:55}]},
+ {name:'Capela',x:20,y:48,icon:'🕯️',skill:'Espiritual',words:['espiritual','biblia','orac','igreja','culto','devocional','meditac'],spots:[{name:'Capela',x:20,y:48},{name:'Ermida',x:33,y:38},{name:'Clareira Sagrada',x:26,y:64},{name:'Fonte Santa',x:13,y:58}]},
+ {name:'Arena de Treino',x:90,y:70,icon:'⚔️',skill:'Movimento',words:['movimento','treino','capoeira','academia','exercic','corrida','caminhada','esporte','fisico','natac','ciclismo','musculac','alongamento'],spots:[{name:'Arena de Treino',x:90,y:70},{name:'Campo de Armas',x:85,y:63},{name:'Pista Verde',x:93,y:78},{name:'Colina do Vento',x:96,y:60}]},
+ {name:'Oficina',x:72,y:61,icon:'🔨',skill:'Trabalho',words:['trabalho','plantao','servico','emprego','expediente'],spots:[{name:'Oficina',x:69,y:61},{name:'Ferreiro',x:84,y:62},{name:'Guilda',x:76,y:66},{name:'Armazém',x:68,y:48}]},
+ {name:'Taverna',x:10,y:78,icon:'🍻',skill:'Social',words:['social','amigos','familia','visita','festa','encontro','jogar','jogos'],spots:[{name:'Taverna',x:9,y:76},{name:'Praça da Vila',x:14,y:84},{name:'Salão de Jogos',x:18,y:72},{name:'Varanda',x:6,y:86}]},
+ {name:'Mercado',x:52,y:80,icon:'🧺',skill:'Preparação',words:['alimentac','mercado','compra','feira','almoco','jantar','lanche','cozinh','comida'],spots:[{name:'Mercado',x:52,y:80},{name:'Feira Livre',x:46,y:74},{name:'Celeiro',x:58,y:86},{name:'Horta Grande',x:48,y:88}]},
+ {name:'Casa',x:15,y:88,icon:'🏠',skill:'Preparação',words:['sono','dormir','descanso','preparac','limpeza','arrumar','organiz','banho'],spots:[{name:'Casa',x:16,y:90},{name:'Cabana',x:20,y:80},{name:'Pousada',x:5,y:70},{name:'Quintal',x:11,y:93}]},
+ {name:'Tesouro',x:80,y:54,icon:'💰',skill:'Financeiro',words:['financeiro','financ','banco','contas','pagamento','dinheiro','orcamento','divida','investimento'],spots:[{name:'Tesouro',x:82,y:54},{name:'Banco',x:79,y:61},{name:'Casa da Moeda',x:83,y:47},{name:'Cofre Real',x:71,y:64}]},
+ {name:'Jardim',x:38,y:68,icon:'🌿',skill:'Emocional',words:['emocional','terapia','psicolog','medico','consulta','saude','dentista'],spots:[{name:'Jardim',x:38,y:68},{name:'Pomar',x:44,y:76},{name:'Fonte',x:31,y:74},{name:'Bosque Calmo',x:41,y:58}]}];
+const PLACE_INTERIORS={Biblioteca:'interior-biblioteca.webp',Capela:'interior-capela.webp','Arena de Treino':'interior-arena.webp',Oficina:'interior-oficina.webp',Taverna:'interior-taverna.webp',Mercado:'interior-mercado.webp',Casa:'interior-casa.webp',Tesouro:'interior-tesouro.webp',Jardim:'interior-jardim.webp'};
+const BIOME_BY_LAND={Vila:'biome-planicie.webp',Floresta:'biome-floresta.webp',Deserto:'biome-deserto.webp','Cidade Medieval':'biome-cidade.webp','Coração do Reino':'biome-montanha.webp'};
 const AREAS0=['Inglês','Espiritual','Movimento','Social','Trabalho','Preparação'];
 function uid(){return Math.random().toString(36).slice(2,9)}
 function todayStr(d){d=d||new Date();const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
@@ -47,20 +61,33 @@ function kindOf(ev){if(isSleep(ev.title)||isWake(ev.title))return 'special'; if(
 function enemyFor(ev){if(kindOf(ev)!=='battle')return null;
  const h=Math.abs([...ev.title].reduce((a,c)=>a+c.charCodeAt(0),0)); return BESTIARY[h%BESTIARY.length];}
 function enemyEmoji(name){return ENEMY_EMOJI[name]||ENEMY_EMOJI.default;}
-/* O lugar é definido só pelo nome do evento (tipo de atividade/habilidade). */
-function placeFor(ev){const t=(ev.title||'').toLowerCase();
- if(/ingl|english|estud|ler|leitura|livro/.test(t))return {place:'Biblioteca',land:'Floresta',icon:'📚',skill:'Intelectual'};
- if(/ora|bíblia|biblia|medita|espirit|capela|rez/.test(t))return {place:'Capela',land:'Vila',icon:'🕯️',skill:'Espiritual'};
- if(/capoeira|treino|flex|corr|academia|movimento|exerc|nata|futebol/.test(t))return {place:'Arena',land:'Cidade murada',icon:'⚔️',skill:'Movimento'};
- if(/trabalh/.test(t))return {place:'Oficina',land:'Cidade murada',icon:'🔨',skill:'Trabalho'};
- if(isPrepMeal(ev.title))return {place:'Cozinha',land:'Vila',icon:'🍳',skill:'Preparação'};
- if(isMeal(ev.title))return {place:'Mercado',land:'Vila',icon:'🍞',skill:'Recuperação'};
- if(isSleep(ev.title))return {place:'Casa',land:'Vila',icon:'🏠',skill:'Recuperação'};
- if(/limp|faxina|organiz|arrum/.test(t))return {place:'Ateliê',land:'Vila',icon:'🧹',skill:'Preparação'};
- if(/amigo|família|familia|social|jogar|visita/.test(t))return {place:'Taverna',land:'Vila',icon:'🍻',skill:'Social'};
- if(/compr|mercado|feira/.test(t))return {place:'Feira Livre',land:'Vila',icon:'🧺',skill:'Preparação'};
- return {place:'Acampamento',land:'Floresta',icon:'⛺',skill:'Livre'};}
-function landPos(name){return LANDS.find(l=>l.name===name)||LANDS[0]}
+/* O lugar é definido só pelo nome do evento (tipo de atividade/habilidade), como no Flow: cada lugar tem um ponto no mapa e estabelecimentos (spots) que os eventos ocupam em ordem de horário; evento sem lugar fica no Acampamento da Estrada. */
+function fold(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function activityPlace(name){const hay=fold(name); return ACTIVITY_PLACES.find(p=>p.words.some(w=>hay.includes(w)))||null;}
+function placeFor(ev){const p=activityPlace(ev.title);
+ if(p)return {place:p.name,icon:p.icon,skill:p.skill,theme:p.name};
+ return {place:'Acampamento',icon:'⛺',skill:'Livre',theme:'Acampamento da Estrada'};}
+/* A cena de batalha do card é o desenho em aquarela de verdade do Flow (assets/scene-<bucket>.webp), um por tipo de atividade; refeições e sono são recuperação, sem inimigo. */
+function sceneBucket(title,area){const t=fold((title||'')+' '+(area||''));
+ if(/oracao|rezar|biblia|espiritual|medita/.test(t))return 'oracao';
+ if(/dormir|sono|deitar/.test(t))return 'preparar-dormir';
+ if(/hidro|natacao|nadar|piscina|mergulh/.test(t))return 'hidro';
+ if(/cozinha/.test(t)&&/organiz|arrum|limp|faxina|guardar/.test(t))return 'organizar-cozinha';
+ if(/limp|organiz|arrum|faxina|casa|quintal|cozinha.*limp/.test(t))return 'limpeza';
+ if(/prepar|pronto|adiant/.test(t)&&!/comida|receita|cozinh|almoco|jantar|refeicao|lanche/.test(t))return 'preparacao';
+ if(/cozinh|cozinhar|comida|receita|(prepar|prep\b).*(comida|almoco|jantar|refeicao|lanche)|fazer.*(almoco|jantar|comida)/.test(t))return 'cozinha';
+ if(/flex|treino|exerc|capoeira|corrida|academia|movimento|alongamento|ginastica|pilates|yoga|musculacao|caminhada|danca|funcional|jiu|boxe|muay|karate|judo|luta/.test(t))return 'treino';
+ if(/ingles|estud|leitura|ler\b|aula|curso|programacao|codigo|aprend/.test(t))return 'estudo';
+ if(/trabalho|reuniao|projeto|computador|escritorio/.test(t))return 'trabalho';
+ if(/levar|buscar|escola|dirigir|mercado|comprar|banco|consulta|medico|dentista/.test(t))return 'deslocamento';
+ if(/descans|pausa|relax|banho/.test(t))return 'descanso';
+ if(/comer|almocar|almoco|jantar|janta|cafe da manha|lanche|refeicao/.test(t))return 'refeicao';
+ return 'geral';}
+function sceneFor(ev){
+ if(isSleep(ev.title))return 'assets/scene-preparar-dormir-recuperacao.webp';
+ if(isMeal(ev.title)&&!isPrepMeal(ev.title))return 'assets/scene-refeicao-recuperacao.webp';
+ const b=sceneBucket(ev.title,ev.area);
+ return 'assets/scene-'+(b==='geral'?'geral-livre':b)+'.webp';}
 /* ---------- minutos / últimos 14 dias ---------- */
 function last14Minutes(area){let total=0; const now=new Date();
  for(let i=0;i<14;i++){const d=new Date(now.getTime()-i*864e5); const k=todayStr(d); total+=((S.minutesLog[k]||{})[area]||0);}
@@ -194,8 +221,8 @@ function eventCardHTML(ev){
  const k=kindOf(ev); const enemy=enemyFor(ev); const p=placeFor(ev);
  const st=evStatus(ev); const dim=(st==='done'||st==='cancelled')?' dim':'';
  const art=k==='recovery'
-  ?`<div class="cardArt rec"><span class="duel">🧙</span><span class="duel">💤</span><span class="placeTag">${p.icon} ${esc(p.place)}</span><span class="enemyTag">🌿 Recuperação · +20 HP / +10 Mana</span></div>`
-  :`<div class="cardArt"><span class="duel">🧙</span><span class="vs">VS</span><span class="duel">${enemyEmoji(enemy)}</span><span class="placeTag">${p.icon} ${esc(p.place)}</span><span class="enemyTag">⚔️ ${esc(enemy)} · <span data-ev-dmg="${ev.id}">Dano das tarefas: ${damageOfEvent(ev)}</span></span></div>`;
+  ?`<div class="cardArt rec"><img class="sceneImg" src="${sceneFor(ev)}" alt="" draggable="false"><span class="placeTag">${p.icon} ${esc(p.place)}</span><span class="enemyTag">🌿 Recuperação · +20 HP / +10 Mana</span></div>`
+  :`<div class="cardArt"><img class="sceneImg" src="${sceneFor(ev)}" alt="" draggable="false"><span class="placeTag">${p.icon} ${esc(p.place)}</span><span class="enemyTag">⚔️ ${esc(enemy)} · <span data-ev-dmg="${ev.id}">Dano das tarefas: ${damageOfEvent(ev)}</span></span></div>`;
  return `<article class="eventCard${dim} ${st==='now'?'now':''}" id="card-${ev.id}" data-ev="${ev.id}">
   ${art}
   <div class="cardBody">
@@ -215,8 +242,8 @@ function eventCardHTML(ev){
   </div></article>`;}
 function specialCardHTML(kind,title,time,sub){
  const art=kind==='wake'
-  ?`<div class="cardArt rec"><span class="duel">🌅</span><span class="duel">🧙</span><span class="placeTag">🚪 Partida</span><span class="enemyTag">🗺️ O dia começa aqui</span></div>`
-  :`<div class="cardArt rec"><span class="duel">🧙</span><span class="duel">🌙</span><span class="placeTag">🏠 Chegada</span><span class="enemyTag">🌿 Dormir é recuperação</span></div>`;
+  ?`<div class="cardArt rec"><img class="sceneImg" src="assets/scene-geral-livre.webp" alt="" draggable="false"><span class="placeTag">🚪 Partida</span><span class="enemyTag">🗺️ O dia começa aqui</span></div>`
+  :`<div class="cardArt rec"><img class="sceneImg" src="assets/scene-preparar-dormir-recuperacao.webp" alt="" draggable="false"><span class="placeTag">🏠 Chegada</span><span class="enemyTag">🌿 Dormir é recuperação</span></div>`;
  return `<article class="eventCard" id="card-${kind}">${art}
   <div class="cardBody"><h3>${esc(title)}</h3>
   <p class="muted">${esc(time)} · ${esc(sub)}</p>
@@ -261,47 +288,35 @@ function renderDailyButton(){
   <p class="muted">Renova todo dia, das 3 áreas com menos minutos nos últimos 14 dias. Se não finalizar hoje, o inimigo ataca: −10 XP da área.</p></div>`).join('');}
 
 /* ---------- mapa em aquarela (SVG) ---------- */
-let scale=1,tx=0,ty=0,heroPos={x:620,y:360},followMode=false,walkIdx=-1,userTookControl=false;
-function mapStops(){return todayEvents().filter(e=>!isWake(e.title)&&!isSleep(e.title)).map((e,i)=>{
- const p=placeFor(e); const land=landPos(p.land);
- const jx=((i*137)%120)-60, jy=((i*89)%80)-40;
- return {ev:e,place:p,x:land.x+jx,y:land.y+jy-70};});}
+let scale=1,tx=0,ty=0,heroPos={x:156,y:656},followMode=false,walkIdx=-1,userTookControl=false;
+function mapStops(){const use=new Map(); const evs=todayEvents().filter(e=>!isWake(e.title)&&!isSleep(e.title));
+ const road=evs.filter(e=>!activityPlace(e.title)); let roadIdx=0;
+ return evs.map(e=>{
+  const p=activityPlace(e.title);
+  if(!p){const frac=road.length?((roadIdx+0.5)/road.length):0.5; roadIdx++;
+   const seg=frac*(REALM_MAP_STOPS.length-1), i0=Math.min(REALM_MAP_STOPS.length-2,Math.floor(seg)), f=seg-i0;
+   const a=REALM_MAP_STOPS[i0], b=REALM_MAP_STOPS[i0+1];
+   const x=(a.x+(b.x-a.x)*f)/100*1200, y=(a.y+(b.y-a.y)*f)/100*800;
+   return {ev:e,place:null,spot:{name:'Acampamento da Estrada',x:x/1200*100,y:y/800*100},x,y};}
+  const n=use.get(p.name)||0; use.set(p.name,n+1);
+  const spot=p.spots[Math.min(n,p.spots.length-1)];
+  let sx=spot.x, sy=spot.y;
+  if(n>=p.spots.length){const k=n-p.spots.length+1; sx=Math.min(96,Math.max(4,sx+((k%3)-1)*6)); sy=Math.min(94,Math.max(6,sy+Math.floor(k/3)*5));}
+  return {ev:e,place:p,spot:{name:spot.name,x:sx,y:sy},x:sx/100*1200,y:sy/100*800};});}
 function renderMap(){
  const inner=document.getElementById('mapInner');
- let html=`<svg width="1200" height="800" viewBox="0 0 1200 800">
- <defs>
-  <filter id="wc"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="14"/></filter>
-  <radialGradient id="gVila" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#e8d9a8"/><stop offset="100%" stop-color="#d9c98a"/></radialGradient>
-  <radialGradient id="gFlor" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#8fce8f"/><stop offset="100%" stop-color="#5da86a"/></radialGradient>
-  <radialGradient id="gDes" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f2d492"/><stop offset="100%" stop-color="#e0b45e"/></radialGradient>
-  <radialGradient id="gCid" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#d8c9b0"/><stop offset="100%" stop-color="#b3a184"/></radialGradient>
-  <radialGradient id="gMon" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#b9c4d6"/><stop offset="100%" stop-color="#8b9bb5"/></radialGradient>
-  <radialGradient id="gCor" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f3d9ff"/><stop offset="100%" stop-color="#d9a8ef"/></radialGradient>
- </defs>
- <rect width="1200" height="800" fill="#f3e6c8"/>
- <path d="M120 640 Q260 560 330 430 Q420 380 620 340 Q760 380 830 500 Q950 420 1010 300 Q1030 220 1040 170" fill="none" stroke="#b98a2f" stroke-width="12" stroke-dasharray="20 12" opacity=".75" stroke-linecap="round"/>
- <path d="M120 640 Q260 560 330 430 Q420 380 620 340 Q760 380 830 500 Q950 420 1010 300 Q1030 220 1040 170" fill="none" stroke="#8a6d2f" stroke-width="3" opacity=".5"/>
- <ellipse cx="170" cy="610" rx="180" ry="110" fill="url(#gVila)" filter="url(#wc)" opacity=".95"/>
- <ellipse cx="330" cy="430" rx="190" ry="120" fill="url(#gFlor)" filter="url(#wc)" opacity=".95"/>
- <circle cx="290" cy="400" r="26" fill="#3f7d4a" opacity=".7"/><circle cx="360" cy="450" r="30" fill="#3f7d4a" opacity=".7"/><circle cx="330" cy="380" r="22" fill="#4f9e5f" opacity=".7"/>
- <ellipse cx="620" cy="340" rx="200" ry="115" fill="url(#gDes)" filter="url(#wc)" opacity=".95"/>
- <path d="M540 380 Q580 330 620 375 Q660 330 700 380" fill="none" stroke="#c89b4a" stroke-width="5" opacity=".6"/>
- <ellipse cx="840" cy="510" rx="190" ry="115" fill="url(#gCid)" filter="url(#wc)" opacity=".95"/>
- <rect x="760" y="440" width="160" height="60" rx="8" fill="#a08a68" opacity=".55"/><rect x="790" y="420" width="24" height="40" fill="#a08a68" opacity=".55"/><rect x="860" y="420" width="24" height="40" fill="#a08a68" opacity=".55"/>
- <ellipse cx="1000" cy="300" rx="170" ry="120" fill="url(#gMon)" filter="url(#wc)" opacity=".95"/>
- <path d="M920 360 L980 250 L1040 360 Z" fill="#e8ecf2" opacity=".85"/><path d="M980 250 L1010 300 L960 300 Z" fill="#fff"/>
- <ellipse cx="1050" cy="165" rx="120" ry="75" fill="url(#gCor)" filter="url(#wc)" opacity=".95"/>
- <text x="1050" y="180" text-anchor="middle" font-size="44">💗</text>
- <text x="1050" y="120" text-anchor="middle" font-size="15" font-weight="700" fill="#2b2118">Coração do Reino</text>
- </svg>`;
- LANDS.forEach(l=>{if(l.name!=='Coração do Reino')html+=`<div class="land" data-land="${l.name}" style="left:${l.x}px;top:${l.y}px">${esc(l.name)}</div>`;});
+ const labels=REGION_LABELS.map(l=>`<text x="${l.x/100*1200}" y="${l.y/100*800}" text-anchor="middle" font-size="24" font-weight="700" fill="#43331d" stroke="rgba(247,236,210,0.88)" stroke-width="4" paint-order="stroke" style="letter-spacing:0.14em;font-family:Georgia,'Times New Roman',serif">${l.t}</text>`).join('');
+ let html=`<img class="mapPainting" src="assets/realm-map-top.webp" alt="Mapa do reino" draggable="false">
+ <svg width="1200" height="800" viewBox="0 0 1200 800" class="mapLabels" aria-hidden="true">${labels}
+ <g transform="translate(64 66)"><circle r="28" fill="rgba(247,236,210,0.92)" stroke="#8a6a34" stroke-width="2"/><circle r="22" fill="none" stroke="#b28c4e" stroke-width="1" opacity="0.7"/><polygon points="0,-20 5,0 0,20 -5,0" fill="#b03a2e"/><polygon points="-20,0 0,-5 20,0 0,5" fill="#6f5c39"/><text y="-35" text-anchor="middle" font-size="16" font-weight="700" fill="#43331d" stroke="rgba(247,236,210,0.88)" stroke-width="3" paint-order="stroke" style="font-family:Georgia,'Times New Roman',serif">N</text></g></svg>`;
+ REALM_MAP_STOPS.forEach(st=>{html+=`<button class="jstop" data-land="${st.label}" style="left:${st.x/100*1200}px;top:${st.y/100*800}px" aria-label="${st.label}"><span class="jdot"></span><span class="jlabel">${st.label}</span></button>`;});
  const stops=mapStops();
- stops.forEach((s,i)=>{const k=kindOf(s.ev); const st=evStatus(s.ev);
-  html+=`<div class="stop ${st==='done'?'done':''} ${st==='now'?'now':''} ${k==='recovery'?'rec':''}" data-stop="${i}" style="left:${s.x}px;top:${s.y}px"><span class="emblem">${s.place.icon}</span> ${esc(s.place.place)}<small>${esc(s.ev.title)} · ${esc(s.ev.start)}</small></div>`;});
- html+=`<div id="hero" style="left:${heroPos.x}px;top:${heroPos.y}px">🧙</div>`;
+ stops.forEach((st,i)=>{const k=kindOf(st.ev); const stat=evStatus(st.ev);
+  html+=`<div class="stop ${stat==='done'?'done':''} ${stat==='now'?'now':''} ${k==='recovery'?'rec':''}" data-stop="${i}" style="left:${st.x}px;top:${st.y}px"><span class="stopTitle">${esc(st.ev.title)}</span><span class="emblem">${st.place?st.place.icon:'\u26FA'}</span><small>${esc(st.spot.name)}</small></div>`;});
+ html+=`<div id="hero" style="left:${heroPos.x}px;top:${heroPos.y}px"><img id="heroImg" src="assets/trickster-iso.webp" alt="Trickster" draggable="false"></div>`;
  inner.innerHTML=html; applyTransform();
- inner.querySelectorAll('.land').forEach(el=>el.onclick=()=>openLand(el.dataset.land));
- inner.querySelectorAll('.stop').forEach(el=>el.onclick=()=>{const s=stops[+el.dataset.stop]; if(!s)return; walkIdx=+el.dataset.stop; moveHeroTo(s.x,s.y,false); openPointCard(s.ev,s.place);});
+ inner.querySelectorAll('.jstop').forEach(el=>el.onclick=()=>openLand(el.dataset.land));
+ inner.querySelectorAll('.stop').forEach(el=>el.onclick=()=>{const st=stops[+el.dataset.stop]; if(!st)return; walkIdx=+el.dataset.stop; moveHeroTo(st.x,st.y,false); openPointCard(st.ev,placeFor(st.ev));});
  updateMapLabel();}
 function applyTransform(){const inner=document.getElementById('mapInner'); if(!inner)return;
  inner.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
@@ -311,9 +326,11 @@ function fitMap(){scale=fitScale(); const w=document.getElementById('mapWrap');
  tx=(w.clientWidth-1200*scale)/2; ty=(w.clientHeight-800*scale)/2; applyTransform();}
 function centerOnHero(){const w=document.getElementById('mapWrap'); if(!w)return;
  tx=w.clientWidth/2-heroPos.x*scale; ty=w.clientHeight/2-heroPos.y*scale; applyTransform();}
+function setHeroWalking(w){const img=document.getElementById('heroImg'); const h=document.getElementById('hero'); if(!img||!h)return;
+ if(w){img.src='assets/trickster-iso-walk.webp';} else {img.src='assets/trickster-iso.webp';}}
 function moveHeroTo(x,y,walk){heroPos={x,y}; followMode=true; userTookControl=false;
- const el=document.getElementById('hero'); if(el){el.classList.add('walking'); el.style.left=x+'px'; el.style.top=y+'px';}
- centerOnHero(); setTimeout(()=>{const h=document.getElementById('hero'); if(h)h.classList.remove('walking');},1250);}
+ const el=document.getElementById('hero'); if(el){el.classList.add('walking'); el.style.left=x+'px'; el.style.top=y+'px'; setHeroWalking(true);}
+ centerOnHero(); setTimeout(()=>{const h=document.getElementById('hero'); if(h){h.classList.remove('walking'); setHeroWalking(false);}},1250);}
 /* A câmera segue o Trickster durante a caminhada; arrastar/pinçar devolve o controle ao usuário. */
 setInterval(()=>{if(followMode&&!userTookControl)centerOnHero();},100);
 /* pan / zoom — pinça com o centro entre os dois dedos */
@@ -342,7 +359,7 @@ setInterval(()=>{if(followMode&&!userTookControl)centerOnHero();},100);
  document.getElementById('resetView').onclick=()=>{fitMap();};
 })();
 function updateMapLabel(){const el=document.getElementById('mapPlaceLabel'); if(!el)return;
- const stops=mapStops(); el.textContent=stops.length?(walkIdx>=0&&stops[walkIdx]?('📍 '+stops[walkIdx].place.place+' — '+stops[walkIdx].ev.title):stops.length+' lugar(es) no mapa hoje'):'Nenhum evento hoje no mapa';}
+ const stops=mapStops(); el.textContent=stops.length?(walkIdx>=0&&stops[walkIdx]?('📍 '+stops[walkIdx].spot.name+' — '+stops[walkIdx].ev.title):stops.length+' lugar(es) no mapa hoje'):'Nenhum evento hoje no mapa';}
 function stepStop(dir){const stops=mapStops(); if(!stops.length)return;
  walkIdx=(walkIdx+dir+stops.length)%stops.length; const s=stops[walkIdx];
  moveHeroTo(s.x,s.y,true); updateMapLabel(); /* anda sem abrir card */}
@@ -352,8 +369,8 @@ document.getElementById('nextStopBtn').onclick=()=>stepStop(1);
 function openModal(html){document.getElementById('modalCard').innerHTML=html; document.getElementById('modal').classList.add('open');}
 document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('open')};
 function closeModal(){document.getElementById('modal').classList.remove('open')}
-function openLand(name){const g=GUARDIANS.find(x=>x.land===name);
- openModal(`<h3>${esc(name)}</h3><p>${g?`Guardião: <b>${esc(g.name)}</b> — HP ${g.hp}`:'Terra do reino do Trickster.'}</p><p class="muted">Os Contrários racharam o Coração do Reino e o Trickster viaja sozinho para juntar os pedaços. Você comanda: cada botão é uma ordem.</p><button onclick="closeModal()">Voltar ao mapa</button>`);}
+function openLand(name){const g=GUARDIANS.find(x=>x.land===name); const biome=BIOME_BY_LAND[name];
+ openModal(`<h3>${esc(name)}</h3>${biome?`<img class="landBiome" src="assets/${biome}" alt="">`:''}<p>${g?`Guardião: <b>${esc(g.name)}</b> — HP ${g.hp}`:'Terra do reino do Trickster.'}</p><p class="muted">Os Contrários racharam o Coração do Reino e o Trickster viaja sozinho para juntar os pedaços. Você comanda: cada botão é uma ordem.</p><button onclick="closeModal()">Voltar ao mapa</button>`);}
 /* O card do ponto SÓ aparece ao clicar no ponto — nunca ao chegar andando, nunca ao abrir o mapa. */
 function openPointCard(ev,place){
  const k=kindOf(ev); const enemy=enemyFor(ev); const dmg=damageOfEvent(ev);
@@ -361,15 +378,17 @@ function openPointCard(ev,place){
  <p class="muted">${esc(ev.title)} · ${esc(ev.start)}–${esc(ev.end)} · ${esc(ev.area)} · ${esc(place.skill)}</p>
  ${k==='recovery'?'<p>🌿 Recuperação de energia — concluir devolve +20 HP e +10 Mana. Sem inimigo, sem batalha.</p>':`<p>⚔️ Inimigo: <b>${esc(enemy)}</b> ${enemyEmoji(enemy)} · dano das tarefas: ${dmg}</p>`}
  <div class="row">
-  <button onclick="openInterior('${ev.id}')">🚪 Entrar</button>
+  ${PLACE_INTERIORS[place.place]?`<button onclick="openInterior('${ev.id}')">🚪 Entrar</button>`:''}
   <button class="ghost" onclick="playEvent('${ev.id}');closeModal()">▶ Play</button>
   <button class="ghost" onclick="finishEvent('${ev.id}')">✓ Concluir +20 XP</button>
   <button class="ghost" onclick="closeModal()">Voltar ao mapa</button>
  </div>
  <h4>Tarefas</h4>${tasksBlockHTML('ev:'+ev.id,ev.tasks||[])}`);}
 function openInterior(evId){const ev=S.events.find(e=>e.id===evId); if(!ev)return; const p=placeFor(ev);
+ const interior=PLACE_INTERIORS[p.place];
  openModal(`<h3>${p.icon} Dentro de ${esc(p.place)}</h3>
- <div class="interior"><span class="big">🧙</span><p><b>Trickster, O Sábio</b> está dentro de ${esc(p.place)}.</p><p class="muted">${esc(ev.title)} · ${esc(ev.start)}–${esc(ev.end)}</p></div>
+ ${interior?`<div class="interiorImg"><img src="assets/${interior}" alt="Interior de ${esc(p.place)}"><img class="interiorHero" src="assets/trickster-iso.webp" alt="Trickster"></div>`:`<div class="interior"><span class="big">🧙</span><p><b>Trickster, O Sábio</b> está dentro de ${esc(p.place)}.</p></div>`}
+ <p class="muted">${esc(ev.title)} · ${esc(ev.start)}–${esc(ev.end)}</p>
  <div class="row" style="margin-top:10px"><button onclick="openPointCardById('${ev.id}')">⬅ Voltar ao card</button><button class="ghost" onclick="closeModal()">Voltar ao mapa</button></div>`);}
 function openPointCardById(evId){const ev=S.events.find(e=>e.id===evId); if(ev)openPointCard(ev,placeFor(ev));}
 window.closeModal=closeModal; window.playEvent=playEvent; window.finishEvent=finishEvent;
@@ -429,7 +448,7 @@ function openSheet(){
  const gold=S.finance.reduce((s,f)=>s+(f.type==='in'?f.value:-f.value),0);
  const boss=GUARDIANS[GUARDIANS.length-1];
  openModal(`<h3>🧙 Ficha do Personagem</h3>
- <div class="sheetArt">🧙</div>
+ <div class="sheetArt"><img src="assets/avatar-trickster.webp" alt="Trickster, O Sábio"></div>
  <p style="text-align:center"><b>Trickster, O Sábio</b><br><span class="muted">Jovem sábio de óculos redondos, manto verde com runas e cajado de madeira.</span></p>
  <div class="sheetGrid">
   <div class="cell">Nível<b>${level()}</b></div><div class="cell">Poder<b>${power()}</b></div>
