@@ -57,9 +57,25 @@ object AssistantFactory {
                 .ifBlank { SettingsStore.DEFAULT_GEMINI_MODEL }
             return try {
                 GeminiAssistant(apiKey, model).reply(history, contextText)
-            } catch (_: Exception) {
-                // No network, bad key, quota, bad response — fall back locally.
-                local.reply(history, contextText)
+            } catch (e: Exception) {
+                // A chave está configurada, então o usuário espera a IA online:
+                // diz o motivo em uma linha e só depois cai para a local.
+                "${geminiFailureReason(e)}\n${local.reply(history, contextText)}"
+            }
+        }
+
+        /** One short line naming why the Gemini call failed. */
+        private fun geminiFailureReason(e: Exception): String {
+            val msg = e.message.orEmpty()
+            val lower = msg.lowercase()
+            return when {
+                "429" in msg -> "A IA online atingiu o limite de requisições. Tente de novo em instantes."
+                "401" in msg || "403" in msg -> "A chave da IA foi recusada. Confira a chave salva."
+                "400" in msg -> "A IA online recusou a chamada."
+                "404" in msg -> "O modelo da IA não foi encontrado."
+                "timeout" in lower -> "A IA online demorou demais para responder."
+                "unable to resolve host" in lower || "no address associated" in lower -> "Sem internet agora."
+                else -> "A IA online falhou agora."
             }
         }
     }

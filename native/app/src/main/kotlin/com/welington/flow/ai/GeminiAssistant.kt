@@ -3,7 +3,6 @@ package com.welington.flow.ai
 import com.welington.flow.data.ChatMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -17,8 +16,10 @@ import java.util.concurrent.TimeUnit
  * Gemini assistant via the Google Generative Language REST API.
  *
  * The API key is typed by the user on the device and passed in here — it is
- * never hard-coded. Any failure (network, HTTP error, malformed response)
- * throws, so the caller ([AssistantService]) can fall back to the local
+ * never hard-coded. The key goes in the `x-goog-api-key` header only (the
+ * documented way for the new `AQ.` auth keys; never also in the URL).
+ * Any failure (network, HTTP error, malformed response) throws, so the
+ * caller ([AssistantService]) can say why and fall back to the local
  * rule-based assistant.
  */
 class GeminiAssistant(
@@ -42,7 +43,7 @@ class GeminiAssistant(
 
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
 
@@ -95,12 +96,10 @@ class GeminiAssistant(
             )
 
         val url = "$BASE_URL/v1beta/models/$model:generateContent"
-            .toHttpUrl().newBuilder()
-            .addQueryParameter("key", apiKey)
-            .build()
 
         val request = Request.Builder()
             .url(url)
+            .addHeader("x-goog-api-key", apiKey)
             .post(payload.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
             .build()
 
